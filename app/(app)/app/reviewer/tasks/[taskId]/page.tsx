@@ -73,6 +73,11 @@ import {
 import { SearchNoisePicker } from '@/shared/components/ops/SearchNoisePicker';
 import { BusinessProfileHoldForm } from '@/shared/components/ops/BusinessProfileHoldForm';
 import { OrderValueHoldForm } from '@/shared/components/ops/OrderValueHoldForm';
+import { ClaimConflictHoldForm } from '@/shared/components/ops/ClaimConflictHoldForm';
+import {
+  readClaimConflictHoldModel,
+  type ClaimConflictHoldAnswer,
+} from '@/shared/components/ops/claimConflictHold';
 import {
   isOrderValueHoldTask,
   readOrderValueHoldModel,
@@ -1072,6 +1077,7 @@ export default function ReviewerTaskDetailPage() {
   const [profileHoldRefusal, setProfileHoldRefusal] = useState<string | null>(null);
   const [channelHoldRefusal, setChannelHoldRefusal] = useState<string | null>(null);
   const [orderValueRefusal, setOrderValueRefusal] = useState<string | null>(null);
+  const [claimConflictRefusal, setClaimConflictRefusal] = useState<string | null>(null);
 
   useEffect(() => {
     setStoredCampaignId(getStoredCampaignIdForTask(taskId));
@@ -1371,6 +1377,29 @@ export default function ReviewerTaskDetailPage() {
   // V3-266: the intake's order value does not fit the price range or the
   // market's currency; the reviewer confirms or corrects it, with a reason.
   const orderValueHoldModel = task && isOrderValueHoldTask(task.failureMode) ? readOrderValueHoldModel(task) : null;
+
+  // V3-471: a client claim its website or Google listing contradicts; the
+  // reviewer chooses which statement the kit uses, with a reason.
+  const claimConflictHoldModel = task ? readClaimConflictHoldModel(task) : null;
+
+  const handleClaimConflictHoldSubmit = async (answer: ClaimConflictHoldAnswer) => {
+    setClaimConflictRefusal(null);
+    try {
+      const result = await respondMutation.mutateAsync({ answer });
+      setLastActionResult(result);
+      toast({
+        title: 'Claim decision recorded',
+        description: result.resumeOutcome ? `Resume outcome: ${result.resumeOutcome}` : 'Task response accepted.',
+      });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.opsV2.all });
+      router.replace('/app/reviewer/strategy-reviews');
+    } catch (error) {
+      // A refused answer leaves the task open: say why beside the form.
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      setClaimConflictRefusal(message);
+      toast({ title: 'The answer was refused', description: message, variant: 'destructive' });
+    }
+  };
 
   const handleOrderValueHoldSubmit = async (answer: OrderValueHoldAnswer) => {
     setOrderValueRefusal(null);
@@ -2280,6 +2309,17 @@ export default function ReviewerTaskDetailPage() {
               pending={respondMutation.isPending}
               refusal={orderValueRefusal}
               onSubmit={(answer) => void handleOrderValueHoldSubmit(answer)}
+            />
+          ) : null}
+
+          {claimConflictHoldModel ? (
+            <ClaimConflictHoldForm
+              key={task.id}
+              model={claimConflictHoldModel}
+              readOnly={!isAnswerableTaskStatus(task.status)}
+              pending={respondMutation.isPending}
+              refusal={claimConflictRefusal}
+              onSubmit={(answer) => void handleClaimConflictHoldSubmit(answer)}
             />
           ) : null}
 
