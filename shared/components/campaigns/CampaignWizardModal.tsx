@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Controller, useFieldArray, useForm, type FieldErrors } from 'react-hook-form';
+import { Controller, useFieldArray, useForm, type FieldErrors, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -2345,17 +2345,18 @@ export function CampaignWizardModal({
   );
 
   const step1Form = useForm<Step1FormData>({
-    resolver: zodResolver(step1Schema),
+    // V3-475: the form holds the schema's output; the resolver validates the raw input.
+    resolver: zodResolver(step1Schema) as unknown as Resolver<Step1FormData>,
     defaultValues: EMPTY_STEP_1_VALUES,
   });
 
   const step2Form = useForm<Step2FormData>({
-    resolver: zodResolver(step2Schema),
+    resolver: zodResolver(step2Schema) as unknown as Resolver<Step2FormData>,
     defaultValues: EMPTY_STEP_2_VALUES,
   });
 
   const step3Form = useForm<Step3FormData>({
-    resolver: zodResolver(step3Schema),
+    resolver: zodResolver(step3Schema) as unknown as Resolver<Step3FormData>,
     defaultValues: EMPTY_STEP_3_VALUES,
   });
 

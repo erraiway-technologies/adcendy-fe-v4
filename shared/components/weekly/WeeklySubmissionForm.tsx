@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -34,7 +34,8 @@ export function WeeklySubmissionForm({
     formState: { errors },
     reset,
   } = useForm<WeeklyMetricsInput>({
-    resolver: zodResolver(weeklyMetricsSchema),
+    // V3-475: the form holds the schema's output; the resolver validates the raw input.
+    resolver: zodResolver(weeklyMetricsSchema) as unknown as Resolver<WeeklyMetricsInput>,
     defaultValues: {
       spend: 0,
       impressions: 0,
