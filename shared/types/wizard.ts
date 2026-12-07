@@ -799,6 +799,8 @@ export interface WizardPreviewStep2 {
   complianceSensitiveClaims?: string[];
   salesChannels?: RankedSalesChannel[];
   primaryConversionPath?: PrimaryConversionPath | string | null;
+  /** Asked where the path leaves it open (get in touch, book an appointment): how customers do it. */
+  contactMethods?: string[];
   socialHandles?: SocialHandle[];
   digitalPresenceLinks?: DigitalPresenceLink[];
 }

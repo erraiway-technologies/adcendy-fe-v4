@@ -160,6 +160,7 @@ function buildSubmittedInputSections(
         { label: 'Price Range', value: step2?.priceRange },
         { label: 'Differentiators', value: normalizeList(step2?.differentiators) },
         { label: 'Sales Channels', value: formatSalesChannels(labels, market, step2?.salesChannels) },
+        { label: 'How customers do it', value: labels.list('contactMethods', step2?.contactMethods) },
         { label: 'Social Handles', value: formatSocialHandles(labels, market, step2?.socialHandles) },
         { label: 'Digital Presence Links', value: formatDigitalPresenceLinks(labels, market, step2?.digitalPresenceLinks) },
         { label: 'Business Description', value: step2?.businessDescription },

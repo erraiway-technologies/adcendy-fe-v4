@@ -619,6 +619,7 @@ function buildLegacyStepDataFromState(
     return stripUndefined({
       salesChannels: normalizeSalesChannels(step4.salesChannels),
       primaryConversionPath: normalizeNullableString(step4.primaryConversionPath),
+      contactMethods: normalizeStringList(step4.contactMethods),
       socialHandles: normalizeSocialHandles(step4.socialHandles),
       digitalPresenceLinks: normalizeDigitalPresenceLinks(step4.digitalPresenceLinks),
       trustSignals: normalizeStringList(step4.trustSignals),
@@ -932,6 +933,11 @@ function buildStep4Payload(data: Record<string, unknown>) {
     // As chosen: a path guessed from the sales channels would be an answer
     // the client never gave (v3 rule 5).
     primaryConversionPath,
+    // How customers do it: asked, and sent, where the path leaves it open.
+    contactMethods:
+      primaryConversionPath === 'lead_form' || primaryConversionPath === 'book_appointment'
+        ? normalizeStringList(data.contactMethods)
+        : [],
     socialHandles: normalizeSocialHandles(data.socialHandles),
     digitalPresenceLinks: normalizeDigitalPresenceLinks(data.digitalPresenceLinks),
     trustSignals: normalizeStringList(data.trustSignals),

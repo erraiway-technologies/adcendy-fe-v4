@@ -134,6 +134,9 @@ const OPTIONAL_SELECT_VALUE = '__empty__';
  */
 const LEAD_GENERATION_PATHS = new Set(['lead_form', 'book_call', 'book_demo', 'whatsapp']);
 
+/** V3-451: the paths that leave how the customer does it open, so it is asked. */
+const CONTACT_METHOD_PATHS = new Set(['lead_form', 'book_appointment']);
+
 const EMPTY_STEP_1_VALUES: Step1FormData = {
   title: '',
   marketingTargetType: '',
@@ -173,6 +176,7 @@ const EMPTY_STEP_2_VALUES: Step2FormData = {
   complianceSensitiveClaims: [],
   salesChannels: [],
   primaryConversionPath: '',
+  contactMethods: [],
   socialHandles: [],
   digitalPresenceLinks: [],
 };
@@ -2518,6 +2522,11 @@ export function CampaignWizardModal({
   const presenceLinkTypeOptions = marketList?.presenceLinkTypes ?? [];
   const competitorPlaceholder = marketList?.competitorPlaceholder ?? 'e.g. Mamaearth, Practo, Zoho';
   const watchedConversionPath = step2Form.watch('primaryConversionPath');
+  // V3-451: what the customer does and how they do it are two questions;
+  // the how is asked where the path leaves it open (get in touch, book an
+  // appointment). The events, record step and page close follow it.
+  const asksHowCustomersDoIt = CONTACT_METHOD_PATHS.has(watchedConversionPath ?? '');
+  const contactMethodOptions = getStringFieldOptions(wizardOptions, 'contactMethods');
   // What this client is asked follows its shape (v3 P2): business-buyer
   // questions unless it sells only to consumers, lead-generation questions on
   // the paths that end in a conversation, purchase questions on the rest.
@@ -2771,6 +2780,7 @@ export function CampaignWizardModal({
         (row) => ({ ...row, salesShare: row.salesShare ?? '' }),
       ) as Step2FormData['salesChannels'],
       primaryConversionPath: normalizedPrimaryConversionPath,
+      contactMethods: normalizeListItems(savedChannelsData.contactMethods as string[] | undefined),
       socialHandles: nextSocialHandles as Step2FormData['socialHandles'],
       digitalPresenceLinks: nextDigitalPresenceLinks as Step2FormData['digitalPresenceLinks'],
     });
@@ -3336,6 +3346,12 @@ export function CampaignWizardModal({
     salesChannels: normalizeSalesChannels(step2Values.salesChannels),
     primaryConversionPath:
       normalizePrimaryConversionPath(step2Values.primaryConversionPath, primaryConversionPathOptions) || undefined,
+    contactMethods:
+      CONTACT_METHOD_PATHS.has(
+        normalizePrimaryConversionPath(step2Values.primaryConversionPath, primaryConversionPathOptions),
+      )
+        ? normalizeListItems(step2Values.contactMethods)
+        : [],
     socialHandles: step2Values.socialHandles
       .map((item) => ({
         platform: item.platform,
@@ -5195,7 +5211,7 @@ export function CampaignWizardModal({
                       type: 'manual',
                       message: 'Choose what a customer does to become a customer.',
                     });
-                    setErrorMessage('Choose the primary conversion path.');
+                    setErrorMessage('Choose what a customer does to become your customer.');
                     return;
                   }
                   if ((step2Form.getValues('salesChannels') ?? []).length === 0) {
@@ -5210,9 +5226,22 @@ export function CampaignWizardModal({
                   if (!selectedPrimaryConversionPath) {
                     step2Form.setError('primaryConversionPath', {
                       type: 'manual',
-                      message: 'Select the primary conversion path.',
+                      message: 'Choose what a customer does to become your customer.',
                     });
-                    setErrorMessage('Primary conversion path is required.');
+                    setErrorMessage('Choose what a customer does to become your customer.');
+                    return;
+                  }
+                  // V3-451: where the path leaves it open, the client says
+                  // how the customer does it.
+                  if (
+                    CONTACT_METHOD_PATHS.has(selectedPrimaryConversionPath) &&
+                    (step2Form.getValues('contactMethods') ?? []).length === 0
+                  ) {
+                    step2Form.setError('contactMethods', {
+                      type: 'manual',
+                      message: 'Pick every way customers do it.',
+                    });
+                    setErrorMessage('Choose how customers do it.');
                     return;
                   }
                   setErrorMessage(null);
@@ -5352,14 +5381,14 @@ export function CampaignWizardModal({
                   <InlineDivider />
 
                   <div className="space-y-2">
-                    <FieldLabel label="Primary conversion path" required />
+                    <FieldLabel label="What does a customer do to become your customer?" required />
                     <Controller
                       name="primaryConversionPath"
                       control={step2Form.control}
                       render={({ field }) => (
                         <Select onValueChange={field.onChange} value={field.value || undefined}>
                           <SelectTrigger data-testid={wizardFieldTestId('primaryConversionPath')} className={wizardInputClassName}>
-                            <SelectValue placeholder="Select primary conversion path" />
+                            <SelectValue placeholder="Choose one" />
                           </SelectTrigger>
                           <SelectContent>
                             {primaryConversionPathOptions.map((option) => (
@@ -5372,10 +5401,36 @@ export function CampaignWizardModal({
                       )}
                     />
                     <SubtleNote>
-                      {optionLabels.label('primaryConversionPath', step2Form.getValues('primaryConversionPath')) || 'Choose how conversions most commonly happen right now.'}
+                      {optionLabels.label('primaryConversionPath', step2Form.getValues('primaryConversionPath')) || 'The moment someone becomes a customer. How they do it comes next.'}
                     </SubtleNote>
                     <FieldMeta error={step2Form.formState.errors.primaryConversionPath?.message} />
                   </div>
+
+                  {asksHowCustomersDoIt ? (
+                    <div className="space-y-2">
+                      <FieldLabel
+                        label="How do they do it?"
+                        required
+                        helper="Pick every way customers do it. What to track and what each page needs follow from it."
+                      />
+                      <Controller
+                        name="contactMethods"
+                        control={step2Form.control}
+                        render={({ field }) => (
+                          <ChipToggleGroup
+                            testId={wizardFieldTestId('contactMethods')}
+                            options={contactMethodOptions}
+                            value={field.value ?? []}
+                            onChange={(value) => {
+                              field.onChange(value);
+                              step2Form.clearErrors('contactMethods');
+                            }}
+                          />
+                        )}
+                      />
+                      <FieldMeta error={step2Form.formState.errors.contactMethods?.message} />
+                    </div>
+                  ) : null}
 
                   <InlineDivider />
 

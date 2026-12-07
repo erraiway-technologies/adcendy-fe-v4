@@ -187,6 +187,8 @@ export const step2Schema = z.object({
   // Required by the step 4 submit handler, not here: this form backs step 2
   // too, which would then refuse to save over a step 4 question.
   primaryConversionPath: z.string().trim().max(120, 'Keep this under 120 characters').optional().or(z.literal('')),
+  // Asked where the path leaves it open (get in touch, book an appointment): how customers do it.
+  contactMethods: z.array(z.string()).default([]),
   socialHandles: z.array(socialHandleSchema).default([]),
   digitalPresenceLinks: z.array(digitalPresenceLinkSchema).default([]),
 }).superRefine((value, ctx) => {
