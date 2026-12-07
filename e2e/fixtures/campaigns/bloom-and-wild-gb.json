@@ -22,6 +22,7 @@
       "industryCategory": "ecommerce_d2c",
       "sellsTo": "consumers",
       "sellsVia": "own_channel",
+      "offerType": "physical",
       "audienceModel": "single_sided",
       "lifecycleStage": "scaling",
       "businessDescription": "An online florist that sends flowers and plants through the letterbox across the UK, as one-off gifts and as monthly subscriptions, ordered on its website and app.",

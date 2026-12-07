@@ -25,6 +25,7 @@
       "industryCategory": "healthcare_clinics",
       "sellsTo": "consumers",
       "sellsVia": "own_channel",
+      "offerType": "service",
       "audienceModel": "single_sided",
       "lifecycleStage": "growth",
       "businessDescription": "BrightSmile Dental is a fictional private dental clinic in Leeds. Patients book check-ups, hygiene visits, whitening and Invisalign consultations online and pay at the clinic.",
@@ -82,6 +83,7 @@
         }
       ],
       "primaryConversionPath": "book_appointment",
+      "contactMethods": ["website"],
       "trustSignals": [
         "Rated 4.9 on Google by 300 patients"
       ],

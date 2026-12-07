@@ -21,6 +21,7 @@
       "industryCategory": "saas_digital",
       "sellsTo": "businesses",
       "sellsVia": "own_channel",
+      "offerType": "software",
       "audienceModel": "single_sided",
       "lifecycleStage": "growth",
       "businessDescription": "SF Compute is a United States-based GPU cloud infrastructure company and compute marketplace that provides flexible access to large-scale, vetted GPU clusters for artificial-intelligence training, inference, research and other high-performance computing workloads. Customers can obtain virtual machines, bare-metal clusters and managed infrastructure for periods ranging from short on-demand workloads to multi-year contracts, with the ability to resell unused committed capacity through SF Compute's market.",

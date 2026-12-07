@@ -23,6 +23,7 @@
       "industryCategory": "ecommerce_d2c",
       "sellsTo": "consumers",
       "sellsVia": "mix",
+      "offerType": "physical",
       "audienceModel": "single_sided",
       "lifecycleStage": "scaling",
       "businessDescription": "An Indian home-appliance brand selling ceiling fans, room heaters, geysers and kitchen appliances, mostly on Amazon and also from its own store.",

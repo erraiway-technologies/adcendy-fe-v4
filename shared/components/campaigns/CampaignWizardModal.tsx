@@ -160,6 +160,7 @@ const EMPTY_STEP_2_VALUES: Step2FormData = {
   businessModel: undefined,
   sellsTo: '',
   sellsVia: '',
+  offerType: '',
   audienceModel: '',
   lifecycleStage: '',
   businessDescription: '',
@@ -2258,6 +2259,11 @@ export function CampaignWizardModal({
     () => getStringFieldOptions(wizardOptions, 'sellsVia'),
     [wizardOptions],
   );
+  // V3-474: what the business mainly sells.
+  const offerTypeOptions = useMemo(
+    () => getStringFieldOptions(wizardOptions, 'offerType'),
+    [wizardOptions],
+  );
   const currencyOptions = useMemo(
     () => getStringFieldOptions(wizardOptions, 'currency', { valueFrom: 'value' }),
     [wizardOptions],
@@ -2739,6 +2745,7 @@ export function CampaignWizardModal({
       // The backend hands an older draft's model back as the shape it implies.
       sellsTo: normalizeStringOptionValue(savedData.sellsTo, sellsToOptions),
       sellsVia: normalizeStringOptionValue(savedData.sellsVia, sellsViaOptions),
+      offerType: normalizeStringOptionValue(savedData.offerType, offerTypeOptions),
       audienceModel: normalizedAudienceModel,
       lifecycleStage: normalizedLifecycleStage,
       businessDescription:
@@ -2797,6 +2804,7 @@ export function CampaignWizardModal({
     audienceModelOptions,
     sellsToOptions,
     sellsViaOptions,
+    offerTypeOptions,
     campaign,
     industryCategoryOptions,
     lifecycleStageOptions,
@@ -3285,6 +3293,7 @@ export function CampaignWizardModal({
           // v3: the shape; the backend derives the business model.
           sellsTo: data.sellsTo,
           sellsVia: data.sellsVia,
+          offerType: data.offerType,
           audienceModel: data.audienceModel,
           lifecycleStage: data.lifecycleStage,
           businessDescription: normalizeString(data.businessDescription),
@@ -4530,6 +4539,7 @@ export function CampaignWizardModal({
                       [
                         ['sellsTo', 'Who do you sell to?', 'Select who you sell to', sellsToOptions],
                         ['sellsVia', 'How do you sell?', 'Select where the sale happens', sellsViaOptions],
+                        ['offerType', 'What do you mainly sell?', 'Choose one', offerTypeOptions],
                       ] as const
                     ).map(([name, label, placeholder, options]) => (
                       <div key={name} className="space-y-2">
@@ -6951,6 +6961,10 @@ export function CampaignWizardModal({
                           <SummaryField
                             label="How you sell"
                             value={optionLabels.label('sellsVia', effectivePreviewStep2?.sellsVia)}
+                          />
+                          <SummaryField
+                            label="What you mainly sell"
+                            value={optionLabels.label('offerType', effectivePreviewStep2?.offerType)}
                           />
                           <SummaryField label="Business model" value={formatBusinessModel(effectivePreviewStep2?.businessModel || campaign?.businessModel || null)} />
                           <SummaryField label="Audience model" value={optionLabels.label('audienceModel', effectivePreviewStep2?.audienceModel)} />

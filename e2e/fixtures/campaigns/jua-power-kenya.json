@@ -27,6 +27,7 @@
       "industryCategory": "home_services",
       "sellsTo": "both",
       "sellsVia": "mix",
+      "offerType": "physical",
       "audienceModel": "single_sided",
       "lifecycleStage": "growth",
       "businessDescription": "Jua Power is a fictional Nairobi company that sells and installs solar home kits and backup systems for households and small shops in Nairobi, Kisumu and Nakuru. Most sales start as a WhatsApp enquiry, followed by a site visit and a quote.",
@@ -98,7 +99,8 @@
           "salesShare": "under_10"
         }
       ],
-      "primaryConversionPath": "whatsapp",
+      "primaryConversionPath": "lead_form",
+      "contactMethods": ["message"],
       "trustSignals": [
         "More than 1,500 kits installed",
         "Two-year warranty on every kit"

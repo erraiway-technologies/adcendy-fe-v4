@@ -22,6 +22,7 @@
       "industryCategory": "food_beverage_brands",
       "sellsTo": "consumers",
       "sellsVia": "mix",
+      "offerType": "physical",
       "audienceModel": "single_sided",
       "lifecycleStage": "scaling",
       "businessDescription": "A prebiotic soda brand sold in US grocery chains (Walmart, Target, Whole Foods) and online through its own site with subscriptions. Each can has 2-5g of sugar, 35-45 calories and up to 9g of fiber.",

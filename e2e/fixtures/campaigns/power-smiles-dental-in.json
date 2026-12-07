@@ -25,6 +25,7 @@
       "industryCategory": "healthcare_clinics",
       "sellsTo": "consumers",
       "sellsVia": "own_channel",
+      "offerType": "service",
       "audienceModel": "single_sided",
       "lifecycleStage": "mature",
       "businessDescription": "A single dental clinic in Jayanagar 4th Block, Bengaluru, led by an orthodontist and implantologist and a periodontist with over 20 years each. Patients book by phone or WhatsApp and are treated at the clinic.",
@@ -100,6 +101,7 @@
         }
       ],
       "primaryConversionPath": "book_appointment",
+      "contactMethods": ["phone", "message"],
       "trustSignals": [
         "Rated 4.9 on Google by 400+ patients",
         "790+ patient stories on Practo"

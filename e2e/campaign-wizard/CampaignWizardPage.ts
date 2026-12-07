@@ -318,6 +318,7 @@ export class CampaignWizardPage {
     await this.chooseSearchable('industryCategory', step.industryCategory);
     await this.chooseSelect('sellsTo', step.sellsTo);
     await this.chooseSelect('sellsVia', step.sellsVia);
+    await this.chooseSelect('offerType', step.offerType);
     await this.chooseSelect('audienceModel', step.audienceModel);
     await this.chooseSelect('lifecycleStage', step.lifecycleStage);
     await this.fill('businessDescription', step.businessDescription);
@@ -392,6 +393,9 @@ export class CampaignWizardPage {
     const step = this.fixture.wizard.step4;
     await this.populateSalesChannels();
     await this.chooseSelect('primaryConversionPath', step.primaryConversionPath);
+    for (const way of step.contactMethods ?? []) {
+      await this.chooseCard('contactMethods', way);
+    }
 
     for (let index = 0; index < (step.socialHandles ?? []).length; index += 1) {
       const handle = step.socialHandles![index];

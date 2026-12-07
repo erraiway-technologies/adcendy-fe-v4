@@ -23,6 +23,7 @@
       "industryCategory": "ecommerce_d2c",
       "sellsTo": "consumers",
       "sellsVia": "marketplaces",
+      "offerType": "physical",
       "audienceModel": "single_sided",
       "lifecycleStage": "growth",
       "businessDescription": "A home-storage seller with no website of its own, selling stainless steel kitchen racks, shelves and organisers through its own Amazon.in store.",

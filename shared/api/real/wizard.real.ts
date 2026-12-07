@@ -158,6 +158,7 @@ const PRIMARY_CONVERSION_PATH_VALUES_V2 = [
 
 const SELLS_TO_VALUES_V2 = ['consumers', 'businesses', 'both'] as const;
 const SELLS_VIA_VALUES_V2 = ['own_channel', 'marketplaces', 'partners', 'mix'] as const;
+const OFFER_TYPE_VALUES_V2 = ['physical', 'software', 'service', 'digital'] as const;
 
 const CONTENT_CAPACITY_VALUES_V2 = [
   'none',
@@ -578,6 +579,7 @@ function buildLegacyStepDataFromState(
       businessModel: normalizeNullableString(step2.businessModel),
       sellsTo: normalizeNullableString(step2.sellsTo),
       sellsVia: normalizeNullableString(step2.sellsVia),
+      offerType: normalizeNullableString(step2.offerType),
       marketScope: mapWithFallback(step1.marketScope, MARKET_SCOPE_FROM_V2),
       audienceModel: normalizeNullableString(step2.audienceModel),
       lifecycleStage: normalizeNullableString(step2.lifecycleStage),
@@ -847,6 +849,7 @@ function buildStep2Payload(data: Record<string, unknown>) {
     // v3: the shape; the backend derives the business model from it.
     sellsTo: pickAllowedValue(data.sellsTo, SELLS_TO_VALUES_V2),
     sellsVia: pickAllowedValue(data.sellsVia, SELLS_VIA_VALUES_V2),
+    offerType: pickAllowedValue(data.offerType, OFFER_TYPE_VALUES_V2),
     audienceModel: pickAllowedValue(
       data.audienceModel,
       AUDIENCE_MODEL_VALUES_V2,

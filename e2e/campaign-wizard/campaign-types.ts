@@ -23,6 +23,7 @@ export interface CampaignFixture {
       industryCategory: string;
       sellsTo: string;
       sellsVia: string;
+      offerType: string;
       audienceModel: string;
       lifecycleStage: string;
       businessDescription: string;
@@ -54,6 +55,7 @@ export interface CampaignFixture {
     step4: Record<string, unknown> & {
       salesChannels: Array<{ channel: string; rank: number; customName?: string; salesShare?: string }>;
       primaryConversionPath: string;
+      contactMethods?: string[];
       trustSignals?: string[];
       socialHandles?: Array<{ platform: string; handle: string }>;
       digitalPresenceLinks?: Array<{ type: string; url: string; label?: string }>;

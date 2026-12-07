@@ -23,6 +23,7 @@
       "industryCategory": "food_beverage_brands",
       "sellsTo": "consumers",
       "sellsVia": "mix",
+      "offerType": "physical",
       "audienceModel": "single_sided",
       "lifecycleStage": "growth",
       "businessDescription": "A nutrition brand selling a nut-and-herb chocolate spread for children and teens, add-on calming and detox products, and online therapy and yoga programmes, from its own store and on Amazon, with nutrition consultations on WhatsApp.",

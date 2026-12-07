@@ -152,6 +152,7 @@ function buildSubmittedInputSections(
       fullItems: [
         { label: 'Business Type', value: formatBusinessType(step2?.businessType || campaign.businessType || null) },
         { label: 'Business Model', value: formatBusinessModel(step2?.businessModel || campaign.businessModel || null) },
+        { label: 'What you mainly sell', value: labels.label('offerType', step2?.offerType) },
         { label: 'Market Scope', value: formatMarketScope(step2?.marketScope || campaign.marketScope || null) },
         { label: 'Product Category', value: step2?.productCategory },
         { label: 'Product / Service', value: normalizeStringOrList(step2?.productOrService) },

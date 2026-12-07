@@ -93,6 +93,12 @@ const mockWizardOptions: WizardOptionsResponseV2 = {
       { value: 'hindi', label: 'Hindi' },
       { value: 'regional_other', label: 'Regional other' },
     ],
+    offerType: [
+      { value: 'physical', label: 'Physical products' },
+      { value: 'software', label: 'Software or an app' },
+      { value: 'service', label: 'A service you deliver' },
+      { value: 'digital', label: 'Digital products, such as courses, downloads or templates' },
+    ],
     contactMethods: [
       { value: 'website', label: 'On your website' },
       { value: 'phone', label: 'By phone' },

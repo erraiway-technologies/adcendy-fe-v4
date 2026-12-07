@@ -23,6 +23,7 @@
       "industryCategory": "food_beverage_brands",
       "sellsTo": "consumers",
       "sellsVia": "mix",
+      "offerType": "physical",
       "audienceModel": "single_sided",
       "lifecycleStage": "growth",
       "businessDescription": "A coffee brand selling ready-to-mix coffee concentrates and roasted coffee from its own online store and on quick-commerce apps, delivering in a handful of metro cities.",

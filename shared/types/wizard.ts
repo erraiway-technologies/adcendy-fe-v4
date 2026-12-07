@@ -781,6 +781,8 @@ export interface WizardPreviewStep2 {
   /** v3: who the business sells to and how; the model is derived from them. */
   sellsTo?: string | null;
   sellsVia?: string | null;
+  /** V3-474: what the business mainly sells. */
+  offerType?: string | null;
   audienceModel?: AudienceModel | string | null;
   lifecycleStage?: LifecycleStage | string | null;
   marketScope?: MarketScope | null;

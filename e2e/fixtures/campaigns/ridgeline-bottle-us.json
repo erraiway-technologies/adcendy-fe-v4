@@ -22,6 +22,7 @@
       "industryCategory": "local_retail",
       "sellsTo": "consumers",
       "sellsVia": "mix",
+      "offerType": "physical",
       "audienceModel": "single_sided",
       "lifecycleStage": "growth",
       "businessDescription": "Ridgeline Bottle Co. is a fictional Denver brand that designs insulated stainless-steel water bottles and tumblers for hikers, commuters and gym-goers. It sells mainly through its own website and an Amazon store, with a few outdoor shops in Colorado.",

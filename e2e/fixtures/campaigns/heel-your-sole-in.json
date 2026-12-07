@@ -23,6 +23,7 @@
       "industryCategory": "fashion_apparel",
       "sellsTo": "consumers",
       "sellsVia": "mix",
+      "offerType": "physical",
       "audienceModel": "single_sided",
       "lifecycleStage": "growth",
       "businessDescription": "A footwear brand founded in 2023 selling women's flats, heels and wedges and a newer men's range, from its own store and on Nykaa.",

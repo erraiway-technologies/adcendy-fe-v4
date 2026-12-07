@@ -164,6 +164,8 @@ export const step2Schema = z.object({
   businessModel: z.enum(BUSINESS_MODEL_VALUES).optional(),
   sellsTo: z.string().trim().min(1, 'Choose who you sell to'),
   sellsVia: z.string().trim().min(1, 'Choose how you sell'),
+  // V3-474: what the business mainly sells.
+  offerType: z.string().trim().min(1, 'Choose what you mainly sell'),
   audienceModel: z.string().trim().min(1, 'Audience model is required'),
   lifecycleStage: z.string().trim().min(1, 'Lifecycle stage is required'),
   businessDescription: z.string().trim().min(1, 'Business description is required').max(1000, 'Keep the description under 1000 characters'),

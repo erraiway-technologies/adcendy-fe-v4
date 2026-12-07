@@ -22,6 +22,7 @@
       "industryCategory": "food_beverage_brands",
       "sellsTo": "consumers",
       "sellsVia": "mix",
+      "offerType": "physical",
       "audienceModel": "single_sided",
       "lifecycleStage": "growth",
       "businessDescription": "Hearth & Loaf is a fictional artisan bakery in Manchester that posts slow-fermented sourdough, pastries and starter kits across Great Britain. Most customers buy a weekly or fortnightly bread subscription on its own website; it also sells gift boxes on Etsy and supplies two delis in Manchester.",

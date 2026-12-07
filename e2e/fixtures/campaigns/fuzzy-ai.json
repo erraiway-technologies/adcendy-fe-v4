@@ -21,6 +21,7 @@
       "industryCategory": "saas_digital",
       "sellsTo": "businesses",
       "sellsVia": "own_channel",
+      "offerType": "software",
       "audienceModel": "single_sided",
       "lifecycleStage": "growth",
       "businessDescription": "Fuzzy AI is a B2B sales automation and social-selling platform that helps founders, sales representatives and revenue teams research prospects, build familiarity through LinkedIn engagement, create personalised outreach and follow-up sequences, and book qualified meetings while reducing repetitive manual sales work.",

@@ -22,6 +22,7 @@ const minimalFixture = {
       industryCategory: 'saas_digital',
       sellsTo: 'businesses',
       sellsVia: 'own_channel',
+      offerType: 'software',
       audienceModel: 'single_sided',
       lifecycleStage: 'growth',
       businessDescription: 'A test business description.',
@@ -108,6 +109,27 @@ test('reports conditional fixture failures with the field path', () => {
       (issue) => issue.path.join('.') === 'wizard.step5.salesCapacity',
     ),
   );
+});
+
+test('requires what the business mainly sells (V3-474)', () => {
+  const invalid = structuredClone(minimalFixture);
+  delete invalid.wizard.step2.offerType;
+  const result = campaignFixtureSchema.safeParse(invalid);
+  assert.equal(result.success, false);
+  assert.ok(issuePaths(result).includes('wizard.step2.offerType'));
+});
+
+test('requires how the customer does it where the path leaves it open (V3-451)', () => {
+  for (const path of ['lead_form', 'book_appointment']) {
+    const invalid = structuredClone(minimalFixture);
+    invalid.wizard.step4.primaryConversionPath = path;
+    const result = campaignFixtureSchema.safeParse(invalid);
+    assert.equal(result.success, false);
+    assert.ok(issuePaths(result).includes('wizard.step4.contactMethods'));
+    invalid.wizard.step4.contactMethods = ['phone'];
+    const answered = campaignFixtureSchema.safeParse(invalid);
+    assert.ok(answered.success || !issuePaths(answered).includes('wizard.step4.contactMethods'));
+  }
 });
 
 test('requires the gross margin band', () => {

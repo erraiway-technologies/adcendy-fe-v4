@@ -21,6 +21,7 @@
       "industryCategory": "manufacturing_b2b",
       "sellsTo": "businesses",
       "sellsVia": "own_channel",
+      "offerType": "physical",
       "audienceModel": "single_sided",
       "lifecycleStage": "growth",
       "businessDescription": "Chakr Innovation is an Indian clean-technology and material-science company that develops emission-control, fuel-efficiency, environmental-monitoring and clean-energy solutions for businesses and institutions. Its products help organisations reduce harmful emissions from diesel and gas generators, control dust at industrial and construction sites, monitor environmental compliance, lower diesel consumption and pursue cleaner energy alternatives.",

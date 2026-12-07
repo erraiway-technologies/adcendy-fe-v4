@@ -100,6 +100,8 @@ const step2Schema = z
     // v3: who the business sells to and how; the backend derives the model.
     sellsTo: z.enum(['consumers', 'businesses', 'both']),
     sellsVia: z.enum(['own_channel', 'marketplaces', 'partners', 'mix']),
+    // V3-474: what the business mainly sells.
+    offerType: z.enum(['physical', 'software', 'service', 'digital']),
     audienceModel: z.enum(['single_sided', 'b2b2c', 'marketplace_platform', 'multi_sided', 'unknown']),
     lifecycleStage: z.enum(['pre_launch', 'launch', 'growth', 'scaling', 'mature']),
     businessDescription: boundedText(1000),
@@ -199,16 +201,19 @@ const digitalPresenceSchema = z
 const step4Schema = z
   .object({
     salesChannels: z.array(salesChannelSchema).min(1),
+    // V3-451 step 4: WhatsApp is how a customer gets in touch, not a path.
     primaryConversionPath: z.enum([
       'buy_online',
+      'subscribe',
+      'lead_form',
       'book_demo',
       'book_call',
       'book_appointment',
-      'whatsapp',
       'retail_visit',
       'app_signup',
       'other',
     ]),
+    contactMethods: z.array(z.enum(['website', 'phone', 'message'])).optional(),
     trustSignals: boundedStringList(200).max(20).default([]),
     socialHandles: z.array(socialHandleSchema).default([]),
     digitalPresenceLinks: z.array(digitalPresenceSchema).default([]),
@@ -447,13 +452,24 @@ export const campaignFixtureSchema = z
       });
     }
     if (
-      ['lead_form', 'book_demo', 'book_call', 'whatsapp'].includes(step4.primaryConversionPath) &&
+      ['lead_form', 'book_demo', 'book_call'].includes(step4.primaryConversionPath) &&
       !step5.salesCapacity
     ) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['wizard', 'step5', 'salesCapacity'],
         message: 'salesCapacity is required on the paths that end in a conversation',
+      });
+    }
+    // V3-451 step 4: how the customer does it, where the path leaves it open.
+    if (
+      ['lead_form', 'book_appointment'].includes(step4.primaryConversionPath) &&
+      (step4.contactMethods ?? []).length === 0
+    ) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['wizard', 'step4', 'contactMethods'],
+        message: 'contactMethods is required when the customer gets in touch or books an appointment',
       });
     }
     if (step1.sourceType === 'manual_only' && step4.trustSignals.length === 0) {

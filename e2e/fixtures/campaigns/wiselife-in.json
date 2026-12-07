@@ -23,6 +23,7 @@
       "industryCategory": "wellness_fitness",
       "sellsTo": "consumers",
       "sellsVia": "mix",
+      "offerType": "physical",
       "audienceModel": "single_sided",
       "lifecycleStage": "scaling",
       "businessDescription": "A yoga and home-fitness brand selling yoga mats, props, yoga wear and wellness tools from its own store and on Amazon.",
