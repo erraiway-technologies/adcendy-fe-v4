@@ -182,7 +182,20 @@ export const step2Schema = z.object({
   differentiators: z.array(tagItemSchema).max(10, 'Add up to 10 differentiators').default([]),
   trustSignals: z.array(tagItemSchema).max(20, 'Add up to 20 trust signals').default([]),
   sensitiveCategoryFlags: z.array(tagItemSchema).min(1, 'Add at least one sensitive category flag').max(20, 'Add up to 20 flags').default([]),
+  // Before V3-451 step 5: one list; an older draft still carries it.
   complianceSensitiveClaims: z.array(tagItemSchema).max(20, 'Add up to 20 compliance claims').default([]),
+  // V3-451 step 5: the client's claims by status.
+  claimsNeverSay: z.array(tagItemSchema).max(20, 'Add up to 20 claims').default([]),
+  disclaimersAlwaysShow: z.array(tagItemSchema).max(20, 'Add up to 20 lines').default([]),
+  claimsWithProof: z
+    .array(
+      z.object({
+        claim: z.string().trim().min(1, 'Write the claim').max(300, 'Keep the claim under 300 characters'),
+        proof: z.string().trim().max(300, 'Keep the proof under 300 characters').optional().or(z.literal('')),
+      }),
+    )
+    .max(20, 'Add up to 20 claims')
+    .default([]),
   // v3 P6: cheaper, about the same or premium against competitors.
   pricePosition: z.string().trim().max(40).optional().or(z.literal('')),
   salesChannels: z.array(rankedSalesChannelSchema).default([]),
@@ -231,11 +244,16 @@ export const step2Schema = z.object({
     return regulatedFlags.some((keyword) => normalized.includes(keyword));
   });
 
-  if (requiresComplianceClaims && value.complianceSensitiveClaims.length === 0) {
+  const claimListsGiven =
+    value.complianceSensitiveClaims.length +
+    value.claimsNeverSay.length +
+    value.disclaimersAlwaysShow.length +
+    value.claimsWithProof.length;
+  if (requiresComplianceClaims && claimListsGiven === 0) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
-      path: ['complianceSensitiveClaims'],
-      message: 'Add compliance-sensitive claims for the selected regulated flag(s).',
+      path: ['claimsNeverSay'],
+      message: 'For the regulated flag(s), add at least one claim you never make, one line you always show, or one claim with its proof.',
     });
   }
 

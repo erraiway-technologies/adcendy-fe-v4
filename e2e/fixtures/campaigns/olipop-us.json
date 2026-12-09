@@ -43,8 +43,11 @@
       "priceRangeLow": 25,
       "priceRangeHigh": 45,
       "pricePosition": "premium",
-      "complianceSensitiveClaims": [
-        "Fiber and digestive-health claims"
+      "claimsWithProof": [
+        {
+          "claim": "Fiber and digestive-health claims",
+          "proof": null
+        }
       ]
     },
     "step3": {

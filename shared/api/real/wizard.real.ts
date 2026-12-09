@@ -595,6 +595,9 @@ function buildLegacyStepDataFromState(
       differentiators: normalizeStringList(step2.differentiators),
       sensitiveCategoryFlags: normalizeStringList(step2.sensitiveCategoryFlags),
       complianceSensitiveClaims: normalizeStringOrList(step2.complianceSensitiveClaims),
+      claimsNeverSay: normalizeStringOrList(step2.claimsNeverSay),
+      disclaimersAlwaysShow: normalizeStringOrList(step2.disclaimersAlwaysShow),
+      claimsWithProof: normalizeClaimsWithProof(step2.claimsWithProof),
       pricePosition: normalizeNullableString(step2.pricePosition),
     });
   }
@@ -830,6 +833,18 @@ function buildLegacyStepState(
   };
 }
 
+/** V3-451 step 5: each claim with its proof; a blank proof is none named. */
+function normalizeClaimsWithProof(value: unknown): Array<{ claim: string; proof: string | null }> {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.flatMap((entry) => {
+    const record = entry && typeof entry === 'object' ? (entry as Record<string, unknown>) : {};
+    const claim = normalizeNullableString(record.claim);
+    return claim ? [{ claim, proof: normalizeNullableString(record.proof) ?? null }] : [];
+  });
+}
+
 function buildStep2Payload(data: Record<string, unknown>) {
   const sensitiveCategoryFlags = normalizeStringList(data.sensitiveCategoryFlags);
   const complianceSensitiveClaims = normalizeStringOrList(data.complianceSensitiveClaims);
@@ -871,6 +886,10 @@ function buildStep2Payload(data: Record<string, unknown>) {
     differentiators: normalizeStringOrList(data.differentiators),
     sensitiveCategoryFlags: sensitiveCategoryFlags.length ? sensitiveCategoryFlags : undefined,
     complianceSensitiveClaims,
+    // V3-451 step 5: the claims by status.
+    claimsNeverSay: normalizeStringOrList(data.claimsNeverSay),
+    disclaimersAlwaysShow: normalizeStringOrList(data.disclaimersAlwaysShow),
+    claimsWithProof: normalizeClaimsWithProof(data.claimsWithProof),
     // v3 P6.
     pricePosition: normalizeNullableString(data.pricePosition),
   });

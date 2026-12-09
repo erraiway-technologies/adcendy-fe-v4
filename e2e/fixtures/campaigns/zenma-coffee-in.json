@@ -45,7 +45,7 @@
       "priceRangeLow": 149,
       "priceRangeHigh": 5386,
       "pricePosition": "premium",
-      "complianceSensitiveClaims": []
+      "claimsNeverSay": []
     },
     "step3": {
       "primaryTargetSegment": "Young working adults in Indian metros who drink coffee daily and want cafe taste at home.",

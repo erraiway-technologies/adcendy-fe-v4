@@ -48,7 +48,7 @@
       "priceRangeLow": 60,
       "priceRangeHigh": 450,
       "pricePosition": "premium",
-      "complianceSensitiveClaims": [
+      "disclaimersAlwaysShow": [
         "Whitening results vary by patient"
       ]
     },

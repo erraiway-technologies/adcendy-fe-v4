@@ -50,7 +50,7 @@
       "priceRangeLow": 800,
       "priceRangeHigh": 150000,
       "pricePosition": "premium",
-      "complianceSensitiveClaims": [
+      "disclaimersAlwaysShow": [
         "Treatment results vary by patient"
       ]
     },

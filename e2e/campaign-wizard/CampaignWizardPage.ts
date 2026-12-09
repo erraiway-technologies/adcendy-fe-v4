@@ -338,7 +338,15 @@ export class CampaignWizardPage {
     for (const flag of step.sensitiveCategoryFlags) {
       await this.chooseSensitiveFlag(flag);
     }
-    await this.addTags('complianceSensitiveClaims', step.complianceSensitiveClaims);
+    // V3-451 step 5: the claims by status.
+    await this.addTags('claimsNeverSay', step.claimsNeverSay);
+    await this.addTags('disclaimersAlwaysShow', step.disclaimersAlwaysShow);
+    for (let index = 0; index < (step.claimsWithProof ?? []).length; index += 1) {
+      const entry = step.claimsWithProof![index];
+      await this.page.getByTestId('campaign-wizard-claimsWithProof.add').click();
+      await this.fill(`claimsWithProof.${index}.claim`, entry.claim);
+      await this.fill(`claimsWithProof.${index}.proof`, entry.proof ?? '');
+    }
     if (step.pricePosition) {
       await this.chooseSelect('pricePosition', step.pricePosition);
     }

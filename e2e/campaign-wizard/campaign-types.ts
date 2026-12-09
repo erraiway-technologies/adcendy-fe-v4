@@ -35,6 +35,10 @@ export interface CampaignFixture {
       differentiators?: string[];
       sensitiveCategoryFlags: string[];
       complianceSensitiveClaims?: string[];
+      // V3-451 step 5: the claims by status.
+      claimsNeverSay?: string[];
+      disclaimersAlwaysShow?: string[];
+      claimsWithProof?: Array<{ claim: string; proof: string | null }>;
       pricePosition?: string;
     };
     step3: Record<string, unknown> & {

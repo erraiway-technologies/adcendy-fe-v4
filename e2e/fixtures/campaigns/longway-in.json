@@ -47,7 +47,7 @@
       "priceRangeLow": 319,
       "priceRangeHigh": 8999,
       "pricePosition": "cheaper",
-      "complianceSensitiveClaims": []
+      "claimsNeverSay": []
     },
     "step3": {
       "primaryTargetSegment": "Households across India replacing or adding fans and kitchen appliances.",

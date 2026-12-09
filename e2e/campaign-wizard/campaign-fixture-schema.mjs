@@ -114,6 +114,13 @@ const step2Schema = z
     differentiators: boundedStringList(200).max(10).default([]),
     sensitiveCategoryFlags: boundedStringList(120).min(1).max(20),
     complianceSensitiveClaims: boundedStringList(200).max(20).default([]),
+    // V3-451 step 5: the claims by status.
+    claimsNeverSay: boundedStringList(300).max(20).default([]),
+    disclaimersAlwaysShow: boundedStringList(300).max(20).default([]),
+    claimsWithProof: z
+      .array(z.object({ claim: boundedText(300), proof: z.string().trim().max(300).nullable() }).strict())
+      .max(20)
+      .default([]),
     // v3 P6, optional: the newer questions a fixture may answer.
     pricePosition: z.enum(['cheaper', 'about_same', 'premium', 'unknown']).optional(),
   })

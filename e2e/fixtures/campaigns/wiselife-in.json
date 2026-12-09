@@ -46,7 +46,7 @@
       "priceRangeLow": 199,
       "priceRangeHigh": 10995,
       "pricePosition": "premium",
-      "complianceSensitiveClaims": []
+      "claimsNeverSay": []
     },
     "step3": {
       "primaryTargetSegment": "Adults in Indian cities who practise yoga or work out at home.",

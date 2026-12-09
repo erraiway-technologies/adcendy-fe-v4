@@ -45,7 +45,7 @@
       "priceRangeLow": 1377,
       "priceRangeHigh": 7990,
       "pricePosition": "about_same",
-      "complianceSensitiveClaims": []
+      "claimsNeverSay": []
     },
     "step3": {
       "primaryTargetSegment": "Working women in Indian cities who want fashionable shoes they can wear all day.",

@@ -799,6 +799,12 @@ export interface WizardPreviewStep2 {
   differentiators?: string[];
   sensitiveCategoryFlags?: string[];
   complianceSensitiveClaims?: string[];
+  /** V3-451 step 5: claims the client never makes. */
+  claimsNeverSay?: string[];
+  /** V3-451 step 5: lines the client must always show (disclaimers). */
+  disclaimersAlwaysShow?: string[];
+  /** V3-451 step 5: claims made only with the proof the client names. */
+  claimsWithProof?: ClaimWithProof[];
   salesChannels?: RankedSalesChannel[];
   primaryConversionPath?: PrimaryConversionPath | string | null;
   /** Asked where the path leaves it open (get in touch, book an appointment): how customers do it. */
@@ -1058,3 +1064,6 @@ export interface WizardCommitResponseV2 {
   };
   validationWarnings: ValidationIssueV2[];
 }
+
+/** V3-451 step 5: a claim and the proof the client names (null: none named, so it is not made). */
+export type ClaimWithProof = { claim: string; proof: string | null };

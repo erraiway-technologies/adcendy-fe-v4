@@ -175,6 +175,9 @@ const EMPTY_STEP_2_VALUES: Step2FormData = {
   trustSignals: [],
   sensitiveCategoryFlags: [],
   complianceSensitiveClaims: [],
+  claimsNeverSay: [],
+  disclaimersAlwaysShow: [],
+  claimsWithProof: [],
   salesChannels: [],
   primaryConversionPath: '',
   contactMethods: [],
@@ -2030,6 +2033,8 @@ export function CampaignWizardModal({
   const [productOrServiceDraft, setProductOrServiceDraft] = useState('');
   const [sensitiveFlagDraft, setSensitiveFlagDraft] = useState('');
   const [complianceClaimDraft, setComplianceClaimDraft] = useState('');
+  const [neverSayDraft, setNeverSayDraft] = useState('');
+  const [alwaysShowDraft, setAlwaysShowDraft] = useState('');
   const [audienceSegmentDraft, setAudienceSegmentDraft] = useState('');
   const [constraintDraft, setConstraintDraft] = useState('');
   const [channelsToAvoidDraft, setChannelsToAvoidDraft] = useState('');
@@ -2378,6 +2383,16 @@ export function CampaignWizardModal({
     name: 'socialHandles',
   });
 
+  // V3-451 step 5: each claim with the proof the client names.
+  const {
+    fields: claimWithProofFields,
+    append: appendClaimWithProof,
+    remove: removeClaimWithProof,
+  } = useFieldArray({
+    control: step2Form.control,
+    name: 'claimsWithProof',
+  });
+
   const {
     fields: digitalPresenceFields,
     append: appendDigitalPresence,
@@ -2468,6 +2483,8 @@ export function CampaignWizardModal({
   const watchedProductOrService = step2Form.watch('productOrService') ?? [];
   const watchedSensitiveCategoryFlags = step2Form.watch('sensitiveCategoryFlags') ?? [];
   const watchedComplianceSensitiveClaims = step2Form.watch('complianceSensitiveClaims') ?? [];
+  const watchedClaimsNeverSay = step2Form.watch('claimsNeverSay') ?? [];
+  const watchedDisclaimersAlwaysShow = step2Form.watch('disclaimersAlwaysShow') ?? [];
   const watchedSalesChannels = step2Form.watch('salesChannels') ?? [];
   const watchedAudienceSegments = step3Form.watch('audienceSegments') ?? [];
   const watchedPainPoints = step3Form.watch('painPoints') ?? [];
@@ -2783,6 +2800,15 @@ export function CampaignWizardModal({
       ),
       sensitiveCategoryFlags: normalizeListItems(savedData.sensitiveCategoryFlags as string[] | undefined),
       complianceSensitiveClaims: normalizeListItems(savedData.complianceSensitiveClaims as string[] | undefined),
+      claimsNeverSay: normalizeListItems(savedData.claimsNeverSay as string[] | undefined),
+      disclaimersAlwaysShow: normalizeListItems(savedData.disclaimersAlwaysShow as string[] | undefined),
+      claimsWithProof: (Array.isArray(savedData.claimsWithProof) ? savedData.claimsWithProof : [])
+        .map((entry) => (entry && typeof entry === 'object' ? (entry as Record<string, unknown>) : {}))
+        .map((entry) => ({
+          claim: normalizeString(entry.claim as string | undefined),
+          proof: normalizeString(entry.proof as string | undefined),
+        }))
+        .filter((entry) => entry.claim.length > 0),
       pricePosition: normalizeString(savedData.pricePosition as string | undefined),
       salesChannels: normalizeSalesChannels(savedChannelsData.salesChannels as RankedSalesChannel[] | undefined).map(
         (row) => ({ ...row, salesShare: row.salesShare ?? '' }),
@@ -3309,6 +3335,11 @@ export function CampaignWizardModal({
           differentiators: normalizeListItems(data.differentiators),
           sensitiveCategoryFlags: normalizeListItems(data.sensitiveCategoryFlags),
           complianceSensitiveClaims: normalizeListItems(data.complianceSensitiveClaims),
+          claimsNeverSay: normalizeListItems(data.claimsNeverSay),
+          disclaimersAlwaysShow: normalizeListItems(data.disclaimersAlwaysShow),
+          claimsWithProof: (data.claimsWithProof ?? [])
+            .map((entry) => ({ claim: entry.claim.trim(), proof: entry.proof?.trim() ? entry.proof.trim() : null }))
+            .filter((entry) => entry.claim.length > 0),
           pricePosition: normalizeNullableString(data.pricePosition),
         },
         version: step2VersionRef.current,
@@ -4072,6 +4103,9 @@ export function CampaignWizardModal({
     effectivePreviewStep2?.differentiators,
     effectivePreviewStep2?.sensitiveCategoryFlags,
     effectivePreviewStep2?.complianceSensitiveClaims,
+    effectivePreviewStep2?.claimsNeverSay,
+    effectivePreviewStep2?.disclaimersAlwaysShow,
+    effectivePreviewStep2?.claimsWithProof,
   ]);
   const audienceStepFieldNames: Array<keyof Step3FormData> = [
     'primaryTargetSegment',
@@ -4866,29 +4900,113 @@ export function CampaignWizardModal({
 
                   <InlineDivider />
 
+                  {watchedComplianceSensitiveClaims.length > 0 ? (
+                    <TagInputField
+                      fieldKey="complianceSensitiveClaims"
+                      label="Claims from your earlier answer"
+                      helper="This question is now three lists below. Add each claim to the list it belongs in, then remove it here."
+                      placeholder=""
+                      values={watchedComplianceSensitiveClaims}
+                      pendingValue={complianceClaimDraft}
+                      onPendingChange={setComplianceClaimDraft}
+                      onAdd={() => undefined}
+                      onRemove={(index) => removeListItem(watchedComplianceSensitiveClaims, index, (nextValues) => {
+                        step2Form.setValue('complianceSensitiveClaims', nextValues, {
+                          shouldDirty: true,
+                          shouldValidate: true,
+                        });
+                      })}
+                      error={getArrayFieldError(step2Form.formState.errors.complianceSensitiveClaims)}
+                    />
+                  ) : null}
+
                   <TagInputField
-                    fieldKey="complianceSensitiveClaims"
-                    label="Compliance sensitive claims"
-                    helper="Optional claim phrases requiring validation."
-                    footnote="Add only if you plan to use high-risk or regulated claims."
-                    placeholder="e.g. guaranteed returns, cures acne in 3 days"
-                    values={watchedComplianceSensitiveClaims}
-                    pendingValue={complianceClaimDraft}
-                    onPendingChange={setComplianceClaimDraft}
-                    onAdd={() => addListItem(watchedComplianceSensitiveClaims, complianceClaimDraft, setComplianceClaimDraft, (nextValues) => {
-                      step2Form.setValue('complianceSensitiveClaims', nextValues, {
+                    fieldKey="claimsNeverSay"
+                    label="Claims you never make"
+                    helper="Claims your marketing must never make, in any wording."
+                    footnote="Add only if your category has claims you must avoid."
+                    placeholder="e.g. cures acne, guaranteed returns"
+                    values={watchedClaimsNeverSay}
+                    pendingValue={neverSayDraft}
+                    onPendingChange={setNeverSayDraft}
+                    onAdd={() => addListItem(watchedClaimsNeverSay, neverSayDraft, setNeverSayDraft, (nextValues) => {
+                      step2Form.setValue('claimsNeverSay', nextValues, {
                         shouldDirty: true,
                         shouldValidate: true,
                       });
                     })}
-                    onRemove={(index) => removeListItem(watchedComplianceSensitiveClaims, index, (nextValues) => {
-                      step2Form.setValue('complianceSensitiveClaims', nextValues, {
+                    onRemove={(index) => removeListItem(watchedClaimsNeverSay, index, (nextValues) => {
+                      step2Form.setValue('claimsNeverSay', nextValues, {
                         shouldDirty: true,
                         shouldValidate: true,
                       });
                     })}
-                    error={getArrayFieldError(step2Form.formState.errors.complianceSensitiveClaims)}
+                    error={getArrayFieldError(step2Form.formState.errors.claimsNeverSay)}
                   />
+
+                  <TagInputField
+                    fieldKey="disclaimersAlwaysShow"
+                    label="Lines you always show"
+                    helper="Disclaimers your copy must carry, word for word. They are printed on every landing page."
+                    placeholder="e.g. Results vary by person"
+                    values={watchedDisclaimersAlwaysShow}
+                    pendingValue={alwaysShowDraft}
+                    onPendingChange={setAlwaysShowDraft}
+                    onAdd={() => addListItem(watchedDisclaimersAlwaysShow, alwaysShowDraft, setAlwaysShowDraft, (nextValues) => {
+                      step2Form.setValue('disclaimersAlwaysShow', nextValues, {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      });
+                    })}
+                    onRemove={(index) => removeListItem(watchedDisclaimersAlwaysShow, index, (nextValues) => {
+                      step2Form.setValue('disclaimersAlwaysShow', nextValues, {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      });
+                    })}
+                    error={getArrayFieldError(step2Form.formState.errors.disclaimersAlwaysShow)}
+                  />
+
+                  <div className="space-y-2" data-testid={wizardFieldTestId('claimsWithProof')}>
+                    <FieldLabel
+                      label="Claims you make only with proof"
+                      helper="Each claim with the proof you can show for it - a study, a certificate, a test report. A claim with no proof named is not used."
+                    />
+                    {claimWithProofFields.map((field, index) => (
+                      <div key={field.id} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+                        <Input
+                          data-testid={wizardFieldTestId(`claimsWithProof.${index}.claim`)}
+                          className={wizardInputClassName}
+                          placeholder="e.g. Clinically tested"
+                          {...step2Form.register(`claimsWithProof.${index}.claim`)}
+                        />
+                        <Input
+                          data-testid={wizardFieldTestId(`claimsWithProof.${index}.proof`)}
+                          className={wizardInputClassName}
+                          placeholder="e.g. Lab report, 2024, 120 children"
+                          {...step2Form.register(`claimsWithProof.${index}.proof`)}
+                        />
+                        <Button type="button" variant="ghost" onClick={() => removeClaimWithProof(index)}>
+                          Remove
+                        </Button>
+                        {step2Form.formState.errors.claimsWithProof?.[index]?.claim?.message ||
+                        step2Form.formState.errors.claimsWithProof?.[index]?.proof?.message ? (
+                          <p className="text-xs text-destructive md:col-span-3">
+                            {step2Form.formState.errors.claimsWithProof?.[index]?.claim?.message ||
+                              step2Form.formState.errors.claimsWithProof?.[index]?.proof?.message}
+                          </p>
+                        ) : null}
+                      </div>
+                    ))}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      data-testid={wizardFieldTestId('claimsWithProof.add')}
+                      onClick={() => appendClaimWithProof({ claim: '', proof: '' })}
+                    >
+                      Add a claim with its proof
+                    </Button>
+                  </div>
                 </WizardSectionCard>
 
                 <SubtleNote>
@@ -6980,7 +7098,20 @@ export function CampaignWizardModal({
                           <SummaryField label="Offer summary" value={effectivePreviewStep2?.offerSummary} />
                           <SummaryField label="Differentiators" value={formatStringList(effectivePreviewStep2?.differentiators)} />
                           <SummaryField label="Sensitive category flags" value={optionLabels.list('sensitiveCategoryFlags', effectivePreviewStep2?.sensitiveCategoryFlags)} />
-                          <SummaryField label="Compliance-sensitive claims" value={formatStringList(effectivePreviewStep2?.complianceSensitiveClaims)} className="md:col-span-2" />
+                          {normalizeListItems(effectivePreviewStep2?.complianceSensitiveClaims).length > 0 ? (
+                            <SummaryField label="Claims from your earlier answer, not yet sorted" value={formatStringList(effectivePreviewStep2?.complianceSensitiveClaims)} className="md:col-span-2" />
+                          ) : null}
+                          <SummaryField label="Claims never to make" value={formatStringList(effectivePreviewStep2?.claimsNeverSay)} className="md:col-span-2" />
+                          <SummaryField label="Lines always shown" value={formatStringList(effectivePreviewStep2?.disclaimersAlwaysShow)} className="md:col-span-2" />
+                          <SummaryField
+                            label="Claims made only with proof"
+                            value={formatStringList(
+                              (effectivePreviewStep2?.claimsWithProof ?? []).map((entry) =>
+                                entry.proof ? `${entry.claim} (proof: ${entry.proof})` : `${entry.claim} (no proof named: not used)`,
+                              ),
+                            )}
+                            className="md:col-span-2"
+                          />
                           <SummaryField label="Business description" value={effectivePreviewStep2?.businessDescription} className="md:col-span-2" />
                         </ReviewGrid>
                       </ReviewSection>

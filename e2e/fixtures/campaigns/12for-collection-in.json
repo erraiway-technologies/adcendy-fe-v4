@@ -45,7 +45,7 @@
       "priceRangeLow": 189,
       "priceRangeHigh": 599,
       "pricePosition": "cheaper",
-      "complianceSensitiveClaims": []
+      "claimsNeverSay": []
     },
     "step3": {
       "primaryTargetSegment": "Households in Indian cities organising small kitchens on a budget.",

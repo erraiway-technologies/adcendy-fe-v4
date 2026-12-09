@@ -49,10 +49,19 @@
       "priceRangeLow": 850,
       "priceRangeHigh": 3999,
       "pricePosition": "premium",
-      "complianceSensitiveClaims": [
-        "Improves focus, attention, eye contact, memory, behaviour and speech development",
-        "Strengthens the frontal cortex and speech pathways",
-        "Backed by research, approved by experts and doctors"
+      "claimsWithProof": [
+        {
+          "claim": "Improves focus, attention, eye contact, memory, behaviour and speech development",
+          "proof": null
+        },
+        {
+          "claim": "Strengthens the frontal cortex and speech pathways",
+          "proof": null
+        },
+        {
+          "claim": "Backed by research, approved by experts and doctors",
+          "proof": null
+        }
       ]
     },
     "step3": {
