@@ -15,6 +15,7 @@ import {
 } from '@/hooks/useOpsV2';
 import { ReviewStatusBadge } from '@/shared/components/reviews/ReviewStatusBadge';
 import { SectionContentView } from '@/shared/components/ops/SectionContentView';
+import { SectionTextEditor } from '@/shared/components/ops/SectionTextEditor';
 import {
   formatCampaignOpsStatus,
   formatOpsDateTime,
@@ -294,6 +295,25 @@ export default function SectionReviewDetailPage() {
               </CardContent>
             </Card>
           </div>
+
+          <Card className="border-border bg-card">
+            <CardHeader>
+              <CardTitle>Edit Section</CardTitle>
+              <CardDescription>
+                Fix the text yourself, or select a passage and have it rewritten. Either is saved as a new version and
+                checked again before you approve it.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <SectionTextEditor
+                key={detail.id}
+                sectionReviewTaskId={sectionReviewTaskId}
+                content={typeof detail.sectionContent === 'string' ? detail.sectionContent : ''}
+                edit={detail.sectionEdit}
+                onSaved={(nextTaskId) => router.replace(`/app/reviewer/section-reviews/${nextTaskId}`)}
+              />
+            </CardContent>
+          </Card>
 
           <Card className="border-border bg-card">
             <CardHeader>

@@ -32,6 +32,9 @@ import type {
   SectionRevisionImpactAnalyzePayload,
   SectionRevisionImpactConfirmPayload,
   SectionReviewRevisionPayload,
+  SectionEditResult,
+  SectionEditTextPayload,
+  SectionPassageRewritePayload,
   SectionReviewWorkspaceDetail,
 } from '@/shared/types/opsV2';
 import { opsV2MockAdapter } from '../mock/opsV2.mock';
@@ -104,6 +107,17 @@ export const opsV2Repository = {
     payload: SectionReviewApprovePayload,
   ): Promise<SectionReviewDetail> {
     return adapter.approveSectionReview(sectionReviewTaskId, payload);
+  },
+
+  async editSectionText(sectionReviewTaskId: string, payload: SectionEditTextPayload): Promise<SectionEditResult> {
+    return adapter.editSectionText(sectionReviewTaskId, payload);
+  },
+
+  async rewriteSectionPassage(
+    sectionReviewTaskId: string,
+    payload: SectionPassageRewritePayload,
+  ): Promise<SectionEditResult> {
+    return adapter.rewriteSectionPassage(sectionReviewTaskId, payload);
   },
 
   async requestSectionRevision(

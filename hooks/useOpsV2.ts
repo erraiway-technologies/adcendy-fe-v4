@@ -12,6 +12,8 @@ import type {
   SectionRevisionImpactConfirmPayload,
   SectionReviewApprovePayload,
   SectionReviewRevisionPayload,
+  SectionEditTextPayload,
+  SectionPassageRewritePayload,
 } from '@/shared/types/opsV2';
 
 /** What went wrong lately, across runs (admin anomalies). */
@@ -156,6 +158,32 @@ export function useRequestOpsSectionRevision(sectionReviewTaskId: string | null)
   return useMutation({
     mutationFn: (payload: SectionReviewRevisionPayload) =>
       opsV2Repository.requestSectionRevision(sectionReviewTaskId as string, payload),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.opsV2.all });
+    },
+  });
+}
+
+/** V3-482: the reviewer's own text for a section, saved as written. */
+export function useEditOpsSectionText(sectionReviewTaskId: string | null) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: SectionEditTextPayload) =>
+      opsV2Repository.editSectionText(sectionReviewTaskId as string, payload),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.opsV2.all });
+    },
+  });
+}
+
+/** V3-482: the model rewrites one chosen passage; the rest stays as it is. */
+export function useRewriteOpsSectionPassage(sectionReviewTaskId: string | null) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: SectionPassageRewritePayload) =>
+      opsV2Repository.rewriteSectionPassage(sectionReviewTaskId as string, payload),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.opsV2.all });
     },

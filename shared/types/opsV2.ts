@@ -146,6 +146,97 @@ export interface SectionReviewDetail extends SectionReviewItem {
   redundancyOutcome?: string | null;
   revisionRequests: SectionRevisionRequest[];
   approvalGate?: SectionReviewApprovalGate | null;
+  /** V3-482: what the reviewer can edit, and what holds approval now. */
+  sectionEdit?: SectionEditState | null;
+}
+
+/** V3-482: a failure that holds a section from approval, with its reason. */
+export interface SectionHeldFailure {
+  code: string;
+  message: string | null;
+}
+
+/** V3-482: what the reviewer can edit in a section version. */
+export interface SectionEditState {
+  editable: boolean;
+  handEditAvailable: boolean;
+  /** Lines written from the plan's data, which an edit must keep. */
+  lockedLines: string[];
+  heldFailures: SectionHeldFailure[];
+}
+
+/** V3-482: why an edit was not saved, with the lines it touched. */
+export interface SectionEditRefusal {
+  code: string;
+  message: string;
+  lines: string[];
+}
+
+export interface SectionEditTextPayload {
+  content: string;
+  reviewerNotes?: string;
+}
+
+export interface SectionPassageRewritePayload {
+  /** The chosen text, exactly as it stands. */
+  passage: string;
+  /** Where the chosen text starts in the section. */
+  start: number;
+  instruction: string;
+  reviewerNotes?: string;
+}
+
+export type SectionEditResult =
+  | {
+      status: 'saved';
+      sectionReviewTaskId: string;
+      hardFailures: SectionHeldFailure[];
+    }
+  | { status: 'refused'; refusals: SectionEditRefusal[] };
+
+export function normalizeSectionEditResult(payload: unknown): SectionEditResult {
+  const record = asRecord(payload) ?? {};
+  if (record.status === 'saved') {
+    return {
+      status: 'saved',
+      sectionReviewTaskId: fallbackString(record.sectionReviewTaskId) ?? '',
+      hardFailures: normalizeHeldFailures(record.hardFailures),
+    };
+  }
+  return {
+    status: 'refused',
+    refusals: asArray(record.refusals).map((value) => {
+      const refusal = asRecord(value) ?? {};
+      return {
+        code: fallbackString(refusal.code) ?? 'unknown',
+        message: fallbackString(refusal.message) ?? 'The edit was not saved.',
+        lines: asArray(refusal.lines).filter((line): line is string => typeof line === 'string'),
+      };
+    }),
+  };
+}
+
+function normalizeHeldFailures(value: unknown): SectionHeldFailure[] {
+  return asArray(value).map((entry) => {
+    const failure = asRecord(entry) ?? {};
+    return {
+      code: fallbackString(failure.code) ?? 'unknown',
+      message: fallbackNullableString(failure.message) ?? null,
+    };
+  });
+}
+
+function normalizeSectionEditState(value: unknown): SectionEditState | null {
+  const record = asRecord(value);
+  if (!record) {
+    return null;
+  }
+  return {
+    editable: asBoolean(record.editable) ?? false,
+    handEditAvailable: asBoolean(record.handEditAvailable) ?? false,
+    lockedLines: asArray(record.lockedLines).filter((line): line is string => typeof line === 'string'),
+    heldFailures: normalizeHeldFailures(record.heldFailures),
+  };
 }
 
 export interface SectionReviewWorkspaceSection extends SectionReviewDetail {
@@ -1087,6 +1178,7 @@ export function normalizeSectionReviewDetail(payload: unknown): SectionReviewDet
             null,
         }
       : null,
+    sectionEdit: normalizeSectionEditState(record.sectionEdit),
   };
 }
 

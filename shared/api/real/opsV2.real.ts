@@ -33,6 +33,9 @@ import type {
   SectionRevisionImpactAnalyzePayload,
   SectionRevisionImpactConfirmPayload,
   SectionReviewRevisionPayload,
+  SectionEditResult,
+  SectionEditTextPayload,
+  SectionPassageRewritePayload,
   SectionReviewWorkspaceDetail,
 } from '@/shared/types/opsV2';
 import {
@@ -50,6 +53,7 @@ import {
   normalizeRunTelemetryEvents,
   normalizeRunTelemetryPhaseRollups,
   normalizeSectionReviewDetail,
+  normalizeSectionEditResult,
   normalizeSectionReviewList,
   normalizeSectionReviewWorkspaceDetail,
 } from '@/shared/types/opsV2';
@@ -237,6 +241,28 @@ export const opsV2RealAdapter = {
       body: buildSectionApprovalBody(payload),
     });
     return normalizeSectionReviewDetail(unwrapResponseData(response));
+  },
+
+  async editSectionText(sectionReviewTaskId: string, payload: SectionEditTextPayload): Promise<SectionEditResult> {
+    const response = await http<ApiResponse<unknown> | unknown>(`/api/v2/section-reviews/${sectionReviewTaskId}/edit-text`, {
+      method: 'POST',
+      body: payload,
+    });
+    return normalizeSectionEditResult(unwrapResponseData(response));
+  },
+
+  async rewriteSectionPassage(
+    sectionReviewTaskId: string,
+    payload: SectionPassageRewritePayload,
+  ): Promise<SectionEditResult> {
+    const response = await http<ApiResponse<unknown> | unknown>(
+      `/api/v2/section-reviews/${sectionReviewTaskId}/rewrite-passage`,
+      {
+        method: 'POST',
+        body: payload,
+      },
+    );
+    return normalizeSectionEditResult(unwrapResponseData(response));
   },
 
   async requestSectionRevision(sectionReviewTaskId: string, payload: SectionReviewRevisionPayload): Promise<SectionReviewDetail> {

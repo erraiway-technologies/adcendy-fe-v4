@@ -32,6 +32,9 @@ import type {
   SectionRevisionImpactAnalyzePayload,
   SectionRevisionImpactConfirmPayload,
   SectionReviewRevisionPayload,
+  SectionEditResult,
+  SectionEditTextPayload,
+  SectionPassageRewritePayload,
   SectionReviewWorkspaceDetail,
 } from '@/shared/types/opsV2';
 
@@ -723,6 +726,41 @@ export const opsV2MockAdapter = {
       status: 'APPROVED',
       revisionRequests: [],
     };
+  },
+
+  async editSectionText(sectionReviewTaskId: string, payload: SectionEditTextPayload): Promise<SectionEditResult> {
+    await delay(200);
+    const detail = mockSectionReviewDetails[sectionReviewTaskId];
+    if (detail) {
+      detail.sectionContent = payload.content;
+      detail.updatedAt = nowIso();
+    }
+    return { status: 'saved', sectionReviewTaskId, hardFailures: [] };
+  },
+
+  async rewriteSectionPassage(
+    sectionReviewTaskId: string,
+    payload: SectionPassageRewritePayload,
+  ): Promise<SectionEditResult> {
+    await delay(400);
+    const detail = mockSectionReviewDetails[sectionReviewTaskId];
+    const content = typeof detail?.sectionContent === 'string' ? detail.sectionContent : '';
+    if (!detail || content.slice(payload.start, payload.start + payload.passage.length) !== payload.passage) {
+      return {
+        status: 'refused',
+        refusals: [
+          {
+            code: 'passage_not_found',
+            message: 'The chosen text is not where it was in the section; reload the section and choose it again.',
+            lines: [payload.passage],
+          },
+        ],
+      };
+    }
+    detail.sectionContent =
+      content.slice(0, payload.start) + `${payload.passage} (rewritten)` + content.slice(payload.start + payload.passage.length);
+    detail.updatedAt = nowIso();
+    return { status: 'saved', sectionReviewTaskId, hardFailures: [] };
   },
 
   async requestSectionRevision(sectionReviewTaskId: string, payload: SectionReviewRevisionPayload): Promise<SectionReviewDetail> {
