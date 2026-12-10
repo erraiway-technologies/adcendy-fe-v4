@@ -21,12 +21,32 @@ test('the detail carries the edit state as the backend sends it', () => {
   assert.deepEqual(detail.sectionEdit, {
     editable: true,
     handEditAvailable: true,
+    handEditUnavailableReason: null,
     lockedLines: ['| row | 1 |'],
     heldFailures: [
       { code: 'word_count_exceeds_maximum', message: 'Cut 20 words.' },
       { code: 'x', message: null },
     ],
   });
+});
+
+test('a version whose line record is stale carries the reason no hand edit is offered', () => {
+  const detail = normalizeSectionReviewDetail({
+    id: 'task-1',
+    status: 'PENDING_REVIEW',
+    sectionEdit: {
+      editable: true,
+      handEditAvailable: false,
+      handEditUnavailableReason: 'This version of the section was changed after the parts were recorded.',
+      lockedLines: [],
+      heldFailures: [],
+    },
+  });
+  assert.equal(detail.sectionEdit?.handEditAvailable, false);
+  assert.equal(
+    detail.sectionEdit?.handEditUnavailableReason,
+    'This version of the section was changed after the parts were recorded.',
+  );
 });
 
 test('a detail from before the edit state has none', () => {

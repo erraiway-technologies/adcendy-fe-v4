@@ -117,8 +117,8 @@ export function SectionTextEditor(props: {
         </p>
       ) : !available ? (
         <p className="text-sm text-muted-foreground">
-          This version was written before the lines written from the plan&apos;s data were recorded, so it cannot be
-          edited by hand. Ask for a change instead; the next version can be edited.
+          {edit?.handEditUnavailableReason ??
+            "This version cannot be checked against the lines written from the plan's data, so it cannot be edited by hand. Ask for a change instead."}
         </p>
       ) : (
         <>

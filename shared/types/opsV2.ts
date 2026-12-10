@@ -160,6 +160,8 @@ export interface SectionHeldFailure {
 export interface SectionEditState {
   editable: boolean;
   handEditAvailable: boolean;
+  /** Why a hand edit is not offered, when it is not. */
+  handEditUnavailableReason: string | null;
   /** Lines written from the plan's data, which an edit must keep. */
   lockedLines: string[];
   heldFailures: SectionHeldFailure[];
@@ -234,6 +236,8 @@ function normalizeSectionEditState(value: unknown): SectionEditState | null {
   return {
     editable: asBoolean(record.editable) ?? false,
     handEditAvailable: asBoolean(record.handEditAvailable) ?? false,
+    handEditUnavailableReason:
+      typeof record.handEditUnavailableReason === 'string' ? record.handEditUnavailableReason : null,
     lockedLines: asArray(record.lockedLines).filter((line): line is string => typeof line === 'string'),
     heldFailures: normalizeHeldFailures(record.heldFailures),
   };
