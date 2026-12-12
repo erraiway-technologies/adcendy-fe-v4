@@ -10,10 +10,12 @@ import { weeklyMetricsSchema } from '../../shared/schemas/weekly.ts';
 // wizard showed no message and Continue did nothing. Every form built on
 // zodResolver must get its field errors back.
 
+// The options carry no fields: each resolver is typed to its own schema's
+// fields, so one options object for every schema is typed as fitting any.
 const resolverOptions = {
   fields: {},
   shouldUseNativeValidation: false,
-} as Parameters<ReturnType<typeof zodResolver>>[2];
+} as never;
 
 // The shape of the wizard's step schemas: required answers, a defaulted list.
 const stepLikeSchema = z.object({
