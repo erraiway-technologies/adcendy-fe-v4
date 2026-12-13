@@ -1,5 +1,6 @@
 'use client';
 
+import { readSupersededCurrentTaskId } from '@/shared/components/ops/sectionReviewSuperseded';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -78,6 +79,21 @@ export default function SectionReviewDetailPage() {
 
   const detail = detailQuery.data;
 
+  // V3-495: an action refused because this version was replaced opens the
+  // section's current version instead of leaving the page on the old one.
+  const openCurrentVersionIfSuperseded = (error: unknown): boolean => {
+    const currentTaskId = readSupersededCurrentTaskId(error, sectionReviewTaskId);
+    if (!currentTaskId) {
+      return false;
+    }
+    toast({
+      title: 'A newer version is under review',
+      description: 'This version was replaced. Opening the current one.',
+    });
+    router.replace(`/app/reviewer/section-reviews/${currentTaskId}`);
+    return true;
+  };
+
   const approveTask = async () => {
     try {
       await approveMutation.mutateAsync({
@@ -92,6 +108,9 @@ export default function SectionReviewDetailPage() {
       setApproveNotes('');
       router.replace(PENDING_SECTION_REVIEW_INBOX_PATH);
     } catch (error) {
+      if (openCurrentVersionIfSuperseded(error)) {
+        return;
+      }
       toast({
         title: 'Approve failed',
         description: error instanceof Error ? error.message : 'Unknown error',
@@ -125,6 +144,9 @@ export default function SectionReviewDetailPage() {
       setRevisionNotes('');
       void detailQuery.refetch();
     } catch (error) {
+      if (openCurrentVersionIfSuperseded(error)) {
+        return;
+      }
       toast({
         title: 'Request revision failed',
         description: error instanceof Error ? error.message : 'Unknown error',
@@ -163,6 +185,9 @@ export default function SectionReviewDetailPage() {
           : 'Impact analysis completed.',
       });
     } catch (error) {
+      if (openCurrentVersionIfSuperseded(error)) {
+        return;
+      }
       toast({
         title: 'Analyze impact failed',
         description: error instanceof Error ? error.message : 'Unknown error',
@@ -192,6 +217,9 @@ export default function SectionReviewDetailPage() {
         void detailQuery.refetch();
       }
     } catch (error) {
+      if (openCurrentVersionIfSuperseded(error)) {
+        return;
+      }
       toast({
         title: 'Impact decision failed',
         description: error instanceof Error ? error.message : 'Unknown error',

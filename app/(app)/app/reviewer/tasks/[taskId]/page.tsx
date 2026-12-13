@@ -74,6 +74,13 @@ import { SearchNoisePicker } from '@/shared/components/ops/SearchNoisePicker';
 import { BusinessProfileHoldForm } from '@/shared/components/ops/BusinessProfileHoldForm';
 import { OrderValueHoldForm } from '@/shared/components/ops/OrderValueHoldForm';
 import { ClaimConflictHoldForm } from '@/shared/components/ops/ClaimConflictHoldForm';
+import { CredentialScopeHoldForm } from '@/shared/components/ops/CredentialScopeHoldForm';
+import {
+  readCredentialScopeHoldModel,
+  type CredentialScopeHoldAnswer,
+} from '@/shared/components/ops/credentialScopeHold';
+import { ClaimStatusHoldForm } from '@/shared/components/ops/ClaimStatusHoldForm';
+import { readClaimStatusHoldModel, type ClaimStatusHoldAnswer } from '@/shared/components/ops/claimStatusHold';
 import {
   readClaimConflictHoldModel,
   type ClaimConflictHoldAnswer,
@@ -1078,6 +1085,8 @@ export default function ReviewerTaskDetailPage() {
   const [channelHoldRefusal, setChannelHoldRefusal] = useState<string | null>(null);
   const [orderValueRefusal, setOrderValueRefusal] = useState<string | null>(null);
   const [claimConflictRefusal, setClaimConflictRefusal] = useState<string | null>(null);
+  const [credentialScopeRefusal, setCredentialScopeRefusal] = useState<string | null>(null);
+  const [claimStatusRefusal, setClaimStatusRefusal] = useState<string | null>(null);
 
   useEffect(() => {
     setStoredCampaignId(getStoredCampaignIdForTask(taskId));
@@ -1397,6 +1406,34 @@ export default function ReviewerTaskDetailPage() {
       // A refused answer leaves the task open: say why beside the form.
       const message = error instanceof Error ? error.message : 'Unknown error';
       setClaimConflictRefusal(message);
+      toast({ title: 'The answer was refused', description: message, variant: 'destructive' });
+    }
+  };
+
+  // V3-496: the credential-scope and claim-status holds had no form; the
+  // reviewer edited the answer's JSON by hand.
+  const credentialScopeHoldModel = task ? readCredentialScopeHoldModel(task) : null;
+  const claimStatusHoldModel = task ? readClaimStatusHoldModel(task) : null;
+
+  const submitRequiredOutputAnswer = async (input: {
+    answer: CredentialScopeHoldAnswer | ClaimStatusHoldAnswer;
+    title: string;
+    setRefusal: (refusal: string | null) => void;
+  }) => {
+    input.setRefusal(null);
+    try {
+      const result = await respondMutation.mutateAsync({ answer: input.answer });
+      setLastActionResult(result);
+      toast({
+        title: input.title,
+        description: result.resumeOutcome ? `Resume outcome: ${result.resumeOutcome}` : 'Task response accepted.',
+      });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.opsV2.all });
+      router.replace('/app/reviewer/strategy-reviews');
+    } catch (error) {
+      // A refused answer leaves the task open: say why beside the form.
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      input.setRefusal(message);
       toast({ title: 'The answer was refused', description: message, variant: 'destructive' });
     }
   };
@@ -2320,6 +2357,40 @@ export default function ReviewerTaskDetailPage() {
               pending={respondMutation.isPending}
               refusal={claimConflictRefusal}
               onSubmit={(answer) => void handleClaimConflictHoldSubmit(answer)}
+            />
+          ) : null}
+
+          {credentialScopeHoldModel ? (
+            <CredentialScopeHoldForm
+              key={task.id}
+              model={credentialScopeHoldModel}
+              readOnly={!isAnswerableTaskStatus(task.status)}
+              pending={respondMutation.isPending}
+              refusal={credentialScopeRefusal}
+              onSubmit={(answer) =>
+                void submitRequiredOutputAnswer({
+                  answer,
+                  title: 'Credential scope recorded',
+                  setRefusal: setCredentialScopeRefusal,
+                })
+              }
+            />
+          ) : null}
+
+          {claimStatusHoldModel ? (
+            <ClaimStatusHoldForm
+              key={task.id}
+              model={claimStatusHoldModel}
+              readOnly={!isAnswerableTaskStatus(task.status)}
+              pending={respondMutation.isPending}
+              refusal={claimStatusRefusal}
+              onSubmit={(answer) =>
+                void submitRequiredOutputAnswer({
+                  answer,
+                  title: 'Claim statuses recorded',
+                  setRefusal: setClaimStatusRefusal,
+                })
+              }
             />
           ) : null}
 
