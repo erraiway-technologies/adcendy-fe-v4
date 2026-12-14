@@ -42,6 +42,8 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import { TrustSignalProductsField } from './TrustSignalProductsField';
+import { normalizeTrustSignalProducts } from './trustSignalProducts';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -173,6 +175,7 @@ const EMPTY_STEP_2_VALUES: Step2FormData = {
   priceRangeHigh: '',
   differentiators: [],
   trustSignals: [],
+  trustSignalProducts: [],
   sensitiveCategoryFlags: [],
   complianceSensitiveClaims: [],
   claimsNeverSay: [],
@@ -234,6 +237,7 @@ const EMPTY_STEP_3_VALUES: Step3FormData = {
   paybackWindow: '',
   monthlyOrderVolume: '',
   customersToDate: '',
+  monthlyCapacity: '',
   customersFoundBy: '',
   productCost: '',
   monthlyOrdersPerSubscriber: '',
@@ -2798,6 +2802,14 @@ export function CampaignWizardModal({
         (savedChannelsData.trustSignals as string[] | string | undefined) ??
           (savedData.trustSignals as string[] | string | undefined),
       ),
+      trustSignalProducts: normalizeTrustSignalProducts(
+        savedChannelsData.trustSignalProducts ?? savedData.trustSignalProducts,
+        normalizeListItems(
+          (savedChannelsData.trustSignals as string[] | string | undefined) ??
+            (savedData.trustSignals as string[] | string | undefined),
+        ),
+        normalizeListItems(savedData.productOrService as string[] | undefined),
+      ),
       sensitiveCategoryFlags: normalizeListItems(savedData.sensitiveCategoryFlags as string[] | undefined),
       complianceSensitiveClaims: normalizeListItems(savedData.complianceSensitiveClaims as string[] | undefined),
       claimsNeverSay: normalizeListItems(savedData.claimsNeverSay as string[] | undefined),
@@ -2998,6 +3010,12 @@ export function CampaignWizardModal({
         typeof savedEconomicsData.customersToDate === 'number'
           ? String(savedEconomicsData.customersToDate)
           : normalizeString(savedEconomicsData.customersToDate as string | undefined),
+      monthlyCapacity:
+        typeof savedEconomicsData.monthlyCapacity === 'number'
+          ? String(savedEconomicsData.monthlyCapacity)
+          : savedEconomicsData.monthlyCapacity === 'no_limit'
+            ? 'no limit'
+            : normalizeString(savedEconomicsData.monthlyCapacity as string | undefined),
       customersFoundBy: normalizeString(savedEconomicsData.customersFoundBy as string | undefined),
       productCost:
         typeof savedEconomicsData.productCost === 'number'
@@ -3407,6 +3425,11 @@ export function CampaignWizardModal({
       }))
       .filter((item) => item.type && item.url),
     trustSignals: normalizeListItems(step2Values.trustSignals),
+    trustSignalProducts: normalizeTrustSignalProducts(
+      step2Values.trustSignalProducts,
+      normalizeListItems(step2Values.trustSignals),
+      normalizeListItems(step2Values.productOrService),
+    ),
     googleAnalyticsConnected:
       step3Values.googleAnalyticsConnected === ''
         ? undefined
@@ -3495,6 +3518,7 @@ export function CampaignWizardModal({
     paybackWindow: normalizeStringOptionValue(data.paybackWindow, paybackWindowOptions) || undefined,
     monthlyOrderVolume: normalizeNullableString(data.monthlyOrderVolume),
     customersToDate: normalizeNullableString(data.customersToDate),
+    monthlyCapacity: normalizeNullableString(data.monthlyCapacity),
     customersFoundBy: normalizeNullableString(data.customersFoundBy),
     productCost: normalizeNullableString(data.productCost),
     monthlyOrdersPerSubscriber: normalizeNullableString(data.monthlyOrdersPerSubscriber),
@@ -3810,6 +3834,7 @@ export function CampaignWizardModal({
       effectivePreviewStep4?.monthlyRevenue ||
       effectivePreviewStep4?.monthlyOrderVolume ||
       effectivePreviewStep4?.customersToDate != null ||
+      effectivePreviewStep4?.monthlyCapacity != null ||
       effectivePreviewStep4?.customersFoundBy ||
       effectivePreviewStep4?.productCost ||
       effectivePreviewStep4?.avgCustomerRetention ||
@@ -5713,6 +5738,19 @@ export function CampaignWizardModal({
                     error={getArrayFieldError(step2Form.formState.errors.trustSignals)}
                   />
 
+                  <TrustSignalProductsField
+                    signals={watchedTrustSignals}
+                    products={watchedProductOrService}
+                    value={normalizeTrustSignalProducts(
+                      step2Form.watch('trustSignalProducts'),
+                      watchedTrustSignals,
+                      watchedProductOrService,
+                    )}
+                    onChange={(next) =>
+                      step2Form.setValue('trustSignalProducts', next, { shouldDirty: true, shouldValidate: true })
+                    }
+                  />
+
                   <InlineDivider />
 
                   <div className="grid gap-4 md:grid-cols-2">
@@ -6911,6 +6949,16 @@ export function CampaignWizardModal({
                         {...step3Form.register('customersFoundBy')}
                       />
                       <FieldMeta error={step3Form.formState.errors.customersFoundBy?.message} />
+                    </div>
+                    <div className="space-y-2">
+                      <FieldLabel label="How many more orders a month could you take on?" />
+                      <Input
+                        data-testid={wizardFieldTestId('monthlyCapacity')}
+                        className={wizardInputClassName}
+                        placeholder="Before stock, delivery or people run out - e.g. 300, or no limit"
+                        {...step3Form.register('monthlyCapacity')}
+                      />
+                      <FieldMeta error={step3Form.formState.errors.monthlyCapacity?.message} />
                     </div>
                     <div className="space-y-2">
                       <FieldLabel label="Product cost" />

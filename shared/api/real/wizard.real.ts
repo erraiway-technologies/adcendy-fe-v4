@@ -1,5 +1,6 @@
 import { http } from '../index';
-import { normalizeWholeNumber } from '@/shared/components/campaigns/wholeNumber';
+import { normalizeMonthlyCapacity, normalizeWholeNumber } from '@/shared/components/campaigns/wholeNumber';
+import { normalizeTrustSignalProducts } from '@/shared/components/campaigns/trustSignalProducts';
 import { ApiError } from '../errors';
 import type { ApiResponse } from '../types';
 import type { CampaignStatus } from '@/shared/types/campaign';
@@ -628,6 +629,7 @@ function buildLegacyStepDataFromState(
       socialHandles: normalizeSocialHandles(step4.socialHandles),
       digitalPresenceLinks: normalizeDigitalPresenceLinks(step4.digitalPresenceLinks),
       trustSignals: normalizeStringList(step4.trustSignals),
+      trustSignalProducts: normalizeTrustSignalProducts(step4.trustSignalProducts, normalizeStringList(step4.trustSignals), null),
       googleAnalyticsConnected: normalizeGoogleAnalyticsConnected(step4.googleAnalyticsConnected),
       closedSalesSentToAdPlatforms: normalizeGoogleAnalyticsConnected(step4.closedSalesSentToAdPlatforms),
       monthlyWebsiteTraffic: normalizeNullableString(step4.monthlyWebsiteTraffic),
@@ -689,6 +691,7 @@ function buildLegacyStepDataFromState(
       monthlyRevenue: normalizeNullableString(step6.monthlyRevenue),
       monthlyOrderVolume: normalizeNullableString(step6.monthlyOrderVolume),
       customersToDate: normalizeWholeNumber(step6.customersToDate),
+      monthlyCapacity: normalizeMonthlyCapacity(step6.monthlyCapacity),
       customersFoundBy: normalizeNullableString(step6.customersFoundBy),
       productCost: normalizeNullableString(step6.productCost),
       monthlyOrdersPerSubscriber: normalizeNullableString(step6.monthlyOrdersPerSubscriber),
@@ -749,6 +752,7 @@ function buildPreviewStep4FromState(state: WizardStateResponseV2) {
     monthlyRevenue: normalizeNullableString(step6.monthlyRevenue),
     monthlyOrderVolume: normalizeNullableString(step6.monthlyOrderVolume),
     customersToDate: normalizeWholeNumber(step6.customersToDate),
+    monthlyCapacity: normalizeMonthlyCapacity(step6.monthlyCapacity),
     customersFoundBy: normalizeNullableString(step6.customersFoundBy),
     productCost: normalizeNullableString(step6.productCost),
     monthlyOrdersPerSubscriber: normalizeNullableString(step6.monthlyOrdersPerSubscriber),
@@ -758,6 +762,7 @@ function buildPreviewStep4FromState(state: WizardStateResponseV2) {
     salesCycleLength: normalizeNullableString(step6.salesCycleLength),
     paybackWindow: normalizeNullableString(step6.paybackWindow),
     trustSignals: normalizeStringList(step4.trustSignals),
+    trustSignalProducts: normalizeTrustSignalProducts(step4.trustSignalProducts, normalizeStringList(step4.trustSignals), null),
     googleAnalyticsConnected: normalizeGoogleAnalyticsConnected(step4.googleAnalyticsConnected),
     closedSalesSentToAdPlatforms: normalizeGoogleAnalyticsConnected(step4.closedSalesSentToAdPlatforms),
     monthlyWebsiteTraffic: normalizeNullableString(step4.monthlyWebsiteTraffic),
@@ -963,6 +968,7 @@ function buildStep4Payload(data: Record<string, unknown>) {
     socialHandles: normalizeSocialHandles(data.socialHandles),
     digitalPresenceLinks: normalizeDigitalPresenceLinks(data.digitalPresenceLinks),
     trustSignals: normalizeStringList(data.trustSignals),
+    trustSignalProducts: normalizeTrustSignalProducts(data.trustSignalProducts, normalizeStringList(data.trustSignals), null),
     googleAnalyticsConnected: normalizeGoogleAnalyticsConnected(data.googleAnalyticsConnected),
     closedSalesSentToAdPlatforms: normalizeGoogleAnalyticsConnected(data.closedSalesSentToAdPlatforms),
     monthlyWebsiteTraffic: normalizeNullableString(data.monthlyWebsiteTraffic),
@@ -1044,6 +1050,7 @@ function buildStep6Payload(data: Record<string, unknown>) {
   const monthlyRevenue = normalizeNullableString(data.monthlyRevenue);
   const monthlyOrderVolume = normalizeNullableString(data.monthlyOrderVolume);
   const customersToDate = normalizeWholeNumber(data.customersToDate);
+  const monthlyCapacity = normalizeMonthlyCapacity(data.monthlyCapacity);
   const customersFoundBy = normalizeNullableString(data.customersFoundBy);
   const productCost = normalizeNullableString(data.productCost);
   const monthlyOrdersPerSubscriber = normalizeNumericString(data.monthlyOrdersPerSubscriber);
@@ -1065,6 +1072,7 @@ function buildStep6Payload(data: Record<string, unknown>) {
     monthlyRevenue,
     monthlyOrderVolume,
     customersToDate,
+    monthlyCapacity,
     customersFoundBy,
     productCost,
     monthlyOrdersPerSubscriber,

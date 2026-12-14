@@ -829,6 +829,8 @@ export interface WizardPreviewStep3 {
 export interface WizardPreviewStep4 {
   constraints?: string[];
   trustSignals?: string[];
+  /** V3-521: the products each trust signal is for, or all of them. */
+  trustSignalProducts?: Array<{ signal: string; products: string[]; allProducts?: boolean }>;
   monthlyMarketingSpend?: MonthlyMarketingSpend;
   paidMediaBudgetRange?: string | null;
   /** v3: the whole monthly budget, and how much of it goes to ads. */
@@ -867,6 +869,8 @@ export interface WizardPreviewStep4 {
   monthlyOrderVolume?: string | null;
   /** Step 20: paying customers so far; how most of them found the business. */
   customersToDate?: number | string | null;
+  /** V3-352: how many more customers or orders a month the business can serve. */
+  monthlyCapacity?: number | 'no_limit' | string | null;
   customersFoundBy?: string | null;
   productCost?: string | null;
   monthlyOrdersPerSubscriber?: string | null;

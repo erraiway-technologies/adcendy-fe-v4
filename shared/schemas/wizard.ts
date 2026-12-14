@@ -181,6 +181,10 @@ export const step2Schema = z.object({
   priceRangeHigh: amountTextSchema,
   differentiators: z.array(tagItemSchema).max(10, 'Add up to 10 differentiators').default([]),
   trustSignals: z.array(tagItemSchema).max(20, 'Add up to 20 trust signals').default([]),
+  // V3-521: the products each trust signal is for, or all of them.
+  trustSignalProducts: z
+    .array(z.object({ signal: z.string(), products: z.array(z.string()), allProducts: z.boolean().optional() }))
+    .default([]),
   sensitiveCategoryFlags: z.array(tagItemSchema).min(1, 'Add at least one sensitive category flag').max(20, 'Add up to 20 flags').default([]),
   // Before V3-451 step 5: one list; an older draft still carries it.
   complianceSensitiveClaims: z.array(tagItemSchema).max(20, 'Add up to 20 compliance claims').default([]),
@@ -382,6 +386,13 @@ export const step3Schema = z.object({
     .optional()
     .or(z.literal('')),
   customersFoundBy: z.string().trim().max(200, 'Keep this under 200 characters').optional().or(z.literal('')),
+  // V3-352: how many more orders a month you can take on - a number, or "no limit".
+  monthlyCapacity: z
+    .string()
+    .trim()
+    .regex(/^(\d[\d,]*|no[\s_-]*limit)?$/i, 'Enter a whole number, or "no limit", or leave it blank')
+    .optional()
+    .or(z.literal('')),
   productCost: z.string().trim().max(120, 'Keep this under 120 characters').optional().or(z.literal('')),
   monthlyOrdersPerSubscriber: z.string().trim().max(120, 'Keep this under 120 characters').optional().or(z.literal('')),
   monthlyChurnRate: z.string().trim().max(120, 'Keep this under 120 characters').optional().or(z.literal('')),

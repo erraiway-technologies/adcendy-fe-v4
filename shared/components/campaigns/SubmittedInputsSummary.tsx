@@ -193,6 +193,15 @@ function buildSubmittedInputSections(
           label: 'Paying Customers So Far',
           value: step4?.customersToDate != null && step4.customersToDate !== '' ? String(step4.customersToDate) : null,
         },
+        {
+          label: 'More Orders You Can Take On',
+          value:
+            step4?.monthlyCapacity === 'no_limit'
+              ? 'No limit'
+              : step4?.monthlyCapacity != null && step4.monthlyCapacity !== ''
+                ? `${step4.monthlyCapacity} a month`
+                : null,
+        },
         { label: 'How Most Found You', value: step4?.customersFoundBy },
         { label: 'Product Cost', value: normalizeStringOrList(step4?.productCost) },
         { label: 'Retention Pattern', value: labels.label('avgCustomerRetention', step4?.avgCustomerRetention) },
