@@ -40,6 +40,7 @@ export interface CampaignFixture {
       disclaimersAlwaysShow?: string[];
       claimsWithProof?: Array<{ claim: string; proof: string | null }>;
       pricePosition?: string;
+      priorityOffering?: string;
     };
     step3: Record<string, unknown> & {
       primaryTargetSegment: string;
@@ -67,6 +68,13 @@ export interface CampaignFixture {
       monthlyWebsiteTraffic?: string;
       emailListSize?: string;
       whatsappListSize?: string;
+      smsListSize?: string;
+      communitySize?: string;
+      emailListConsent?: string;
+      smsListConsent?: string;
+      whatsappListConsent?: string;
+      trustSignalProducts?: Array<{ signal: string; products: string[]; allProducts?: boolean }>;
+      closedSalesSentToAdPlatforms?: boolean | 'unknown';
       existingAssets?: string[];
     };
     step5: Record<string, unknown> & {
@@ -121,6 +129,9 @@ export interface CampaignFixture {
       repeatPurchaseFrequency?: string;
       salesCycleLength?: string;
       customerAcquisitionCost?: number;
+      customersToDate?: number;
+      customersFoundBy?: string;
+      monthlyCapacity?: number | 'no_limit';
       subscriptionOffered?: boolean;
       subscriberMonths?: number;
     };

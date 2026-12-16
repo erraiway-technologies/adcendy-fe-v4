@@ -123,6 +123,8 @@ const step2Schema = z
       .default([]),
     // v3 P6, optional: the newer questions a fixture may answer.
     pricePosition: z.enum(['cheaper', 'about_same', 'premium', 'unknown']).optional(),
+    // V3-359: the product or service the business most wants to grow.
+    priorityOffering: optionalTextMax(240),
   })
   .strict();
 
@@ -232,6 +234,26 @@ const step4Schema = z
       .enum(['', 'none', 'under_500', '500_2000', '2000_10000', '10000_50000', '50000_250000', '250000_plus'])
       .default(''),
     whatsappListSize: z.enum(['none', 'under_500', '500_2000', '2000_10000', '10000_plus', 'unknown']).optional(),
+    // V3-158: the other owned audiences, and each list's consent where the market asks it.
+    smsListSize: z.enum(['none', 'under_500', '500_2000', '2000_10000', '10000_plus', 'notSure']).optional(),
+    communitySize: z.enum(['none', 'under_500', '500_2000', '2000_10000', '10000_plus', 'notSure']).optional(),
+    emailListConsent: z.enum(['yes', 'no', 'notSure']).optional(),
+    smsListConsent: z.enum(['yes', 'no', 'notSure']).optional(),
+    whatsappListConsent: z.enum(['yes', 'no', 'notSure']).optional(),
+    // V3-521: the products each trust signal is for, or all of them.
+    trustSignalProducts: z
+      .array(
+        z
+          .object({
+            signal: boundedText(200),
+            products: z.array(z.string().trim().min(1)).default([]),
+            allProducts: z.boolean().optional(),
+          })
+          .strict(),
+      )
+      .optional(),
+    // Step 14: whether closed sales go back to the ad platforms.
+    closedSalesSentToAdPlatforms: z.union([z.boolean(), z.literal('unknown')]).optional(),
     existingAssets: z
       .array(z.enum(['creators', 'community', 'email_automation', 'referral_programme', 'loyalty_programme', 'none']))
       .optional(),
@@ -329,6 +351,11 @@ const step6Schema = z
     monthlyChurnRate: optionalTextMax(120),
     avgCustomerRetention: z.enum(['', 'one_time_buyers', 'some_repeat', 'mostly_repeat']).default(''),
     customerAcquisitionCost: z.number().nonnegative().optional(),
+    // Step 20 (V3-348): paying customers so far, and how most found the business.
+    customersToDate: z.number().int().nonnegative().optional(),
+    customersFoundBy: optionalTextMax(200),
+    // V3-352: how many more orders a month the business could take on.
+    monthlyCapacity: z.union([z.number().int().nonnegative(), z.literal('no_limit')]).optional(),
     subscriptionOffered: z.boolean().optional(),
     subscriberMonths: z.number().int().positive().max(240).optional(),
     repeatPurchaseFrequency: z.enum(['', 'never', 'every_few_months', 'monthly', 'weekly']).default(''),

@@ -1,0 +1,208 @@
+{
+  "fixtureVersion": "1.0",
+  "fixtureStatus": "ready",
+  "slug": "ekam-in",
+  "displayName": "EKAM (IN, Instagram-led home fragrance, public facts, assumed figures)",
+  "wizard": {
+    "step1": {
+      "title": "EKAM new customers",
+      "marketingTargetType": "whole_business",
+      "focusName": "EKAM",
+      "sourceType": "website",
+      "primaryUrl": "https://ekamonline.com/",
+      "targetMarkets": [
+        "IN"
+      ],
+      "primaryMarket": "IN",
+      "marketScope": "national",
+      "currency": "INR",
+      "operationalLocations": []
+    },
+    "step2": {
+      "businessName": "EKAM",
+      "industryCategory": "ecommerce_d2c",
+      "sellsTo": "consumers",
+      "sellsVia": "mix",
+      "offerType": "physical",
+      "audienceModel": "single_sided",
+      "lifecycleStage": "growth",
+      "businessDescription": "A home fragrance brand selling scented candles, diffusers, essential and aroma oils, room and car fresheners, perfumes and gift sets from its own store, with festive collections and corporate gifting.",
+      "productCategory": "Scented candles and home fragrance",
+      "productsServices": [
+        "3-wick luxe scented candles",
+        "Jar and votive candles",
+        "Taper candles",
+        "Ultrasonic and plug-in diffusers",
+        "Essential and aroma oils",
+        "Reed diffusers and fresheners",
+        "Perfumes",
+        "Gift sets and corporate gifting"
+      ],
+      "offerSummary": "Scented candles and home fragrance from Rs. 299, with festive gift collections.",
+      "differentiators": [
+        "Soy-wax candles with lead-free wicks",
+        "Festive collections each season"
+      ],
+      "sensitiveCategoryFlags": [
+        "none"
+      ],
+      "priceRangeLow": 299,
+      "priceRangeHigh": 1999,
+      "pricePosition": "premium",
+      "claimsWithProof": [],
+      "priorityOffering": "3-wick luxe scented candles"
+    },
+    "step3": {
+      "primaryTargetSegment": "Urban women in India aged 25 to 44 who decorate their homes and buy gifts.",
+      "targetPersona": "A 28 to 40 year old who follows home-decor accounts on Instagram and buys candles for herself and as gifts.",
+      "language": "english",
+      "painPoints": [
+        "Candles that lose their scent quickly",
+        "Hard to find a gift that feels special",
+        "Synthetic air fresheners"
+      ],
+      "desiredOutcome": "More first orders from Instagram, especially before festivals.",
+      "decisionProcess": "They see a reel or creator post, visit the store, and buy a candle or gift set, often before a festival or occasion.",
+      "ageRanges": [
+        "25_34",
+        "35_44"
+      ],
+      "genderSkew": "mostly_women",
+      "buyingTriggers": [
+        "Diwali and festive gifting",
+        "Housewarming or an anniversary"
+      ]
+    },
+    "step4": {
+      "salesChannels": [
+        {
+          "channel": "own_website",
+          "rank": 1,
+          "salesShare": "30_60"
+        },
+        {
+          "channel": "amazon",
+          "rank": 2,
+          "salesShare": "10_30"
+        },
+        {
+          "channel": "retail_store",
+          "rank": 3,
+          "salesShare": "10_30"
+        },
+        {
+          "channel": "instagram",
+          "rank": 4,
+          "salesShare": "under_10"
+        }
+      ],
+      "primaryConversionPath": "buy_online",
+      "trustSignals": [
+        "EKAM Tribe community group on Facebook"
+      ],
+      "socialHandles": [
+        {
+          "platform": "instagram",
+          "handle": "ekamonline"
+        }
+      ],
+      "digitalPresenceLinks": [],
+      "monthlyWebsiteTraffic": "10000_50000",
+      "emailListSize": "2000_10000",
+      "whatsappListSize": "2000_10000",
+      "googleAnalyticsConnected": "unknown",
+      "existingAssets": [
+        "community",
+        "creators"
+      ],
+      "trustSignalProducts": [
+        {
+          "signal": "EKAM Tribe community group on Facebook",
+          "products": [],
+          "allProducts": true
+        }
+      ],
+      "smsListSize": "none",
+      "communitySize": "2000_10000",
+      "emailListConsent": "yes",
+      "smsListConsent": "notSure",
+      "whatsappListConsent": "yes",
+      "closedSalesSentToAdPlatforms": false
+    },
+    "step5": {
+      "primaryGoal": "new_customers",
+      "monthlyMarketingBudget": 2000000,
+      "paidAdsShare": "most",
+      "marketingHandler": "in_house_marketer",
+      "contentCapacity": "high",
+      "marketingHoursPerWeek": "twentyToForty",
+      "creativeCapabilities": [
+        "video",
+        "photography",
+        "design"
+      ],
+      "deliveryDeadline": "noFixedDeadline",
+      "knownCompetitorStatus": "unknown",
+      "knownCompetitors": [],
+      "currentMarketingActivity": [
+        {
+          "channel": "Meta Ads",
+          "channelId": "meta_ads",
+          "status": "active",
+          "workingAssessment": "unclear",
+          "monthlySpendAmount": 1400000,
+          "shareOfSpend": "over_60"
+        },
+        {
+          "channel": "Google Search Ads",
+          "channelId": "google_search_ads",
+          "status": "active",
+          "workingAssessment": "unclear",
+          "monthlySpendAmount": 300000,
+          "shareOfSpend": "10_30"
+        },
+        {
+          "channel": "Influencer Marketing",
+          "channelId": "influencer_marketing",
+          "status": "active",
+          "workingAssessment": "unclear",
+          "monthlySpendAmount": 300000,
+          "shareOfSpend": "10_30"
+        }
+      ],
+      "peakSeasons": [
+        "diwali",
+        "wedding_season",
+        "year_end_sales"
+      ],
+      "currentOffers": [
+        "20% off with code EKAMCART20",
+        "Festive gift collections"
+      ],
+      "constraints": []
+    },
+    "step6": {
+      "averageOrderValueAmount": 1600,
+      "monthlyOrderVolume": "5500",
+      "grossMarginBand": "from_60_to_80_percent",
+      "paybackWindow": "withinThreeMonths",
+      "avgCustomerRetention": "some_repeat",
+      "repeatPurchaseFrequency": "every_few_months",
+      "subscriptionOffered": false,
+      "customersToDate": 150000,
+      "customersFoundBy": "Instagram",
+      "monthlyCapacity": 5000
+    },
+    "step7": {
+      "confirmFocus": true,
+      "confirmBusiness": true,
+      "confirmAudience": true,
+      "confirmGoals": true,
+      "confirmEconomics": true,
+      "readyToGenerate": true,
+      "dataConsentOptIn": false,
+      "privacyProcessingConsent": true,
+      "aiProcessingConsent": true
+    }
+  }
+}

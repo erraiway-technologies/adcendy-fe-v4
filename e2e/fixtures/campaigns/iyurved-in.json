@@ -62,7 +62,8 @@
           "claim": "Backed by research, approved by experts and doctors",
           "proof": null
         }
-      ]
+      ],
+      "priorityOffering": "Kids and Teens Brain Booster Chocolate Spread"
     },
     "step3": {
       "primaryTargetSegment": "Parents in India worried about their child's focus, behaviour or speech.",
@@ -118,7 +119,35 @@
       "googleAnalyticsConnected": "unknown",
       "existingAssets": [
         "community"
-      ]
+      ],
+      "trustSignalProducts": [
+        {
+          "signal": "335 reviews on the Brain Booster spread",
+          "products": [
+            "Kids and Teens Brain Booster Chocolate Spread"
+          ]
+        },
+        {
+          "signal": "306 ratings on Amazon.in",
+          "products": [
+            "Kids and Teens Brain Booster Chocolate Spread"
+          ]
+        },
+        {
+          "signal": "FSSAI licensed",
+          "products": [
+            "Kids and Teens Brain Booster Chocolate Spread",
+            "Pancha Haridra Detox Blend",
+            "Gluten Free Protein Atta"
+          ]
+        }
+      ],
+      "smsListSize": "none",
+      "communitySize": "notSure",
+      "emailListConsent": "yes",
+      "smsListConsent": "notSure",
+      "whatsappListConsent": "yes",
+      "closedSalesSentToAdPlatforms": "unknown"
     },
     "step5": {
       "primaryGoal": "new_customers",
@@ -160,7 +189,10 @@
       "paybackWindow": "withinThreeMonths",
       "avgCustomerRetention": "mostly_repeat",
       "repeatPurchaseFrequency": "monthly",
-      "subscriptionOffered": false
+      "subscriptionOffered": false,
+      "customersToDate": 8000,
+      "customersFoundBy": "Instagram and Facebook ads",
+      "monthlyCapacity": 2000
     },
     "step7": {
       "confirmFocus": true,

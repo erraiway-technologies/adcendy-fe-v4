@@ -1,0 +1,226 @@
+{
+  "fixtureVersion": "1.0",
+  "fixtureStatus": "ready",
+  "slug": "sleepy-owl-in",
+  "displayName": "Sleepy Owl (IN, established coffee, quick commerce, public facts, assumed figures)",
+  "wizard": {
+    "step1": {
+      "title": "Sleepy Owl growth",
+      "marketingTargetType": "whole_business",
+      "focusName": "Sleepy Owl",
+      "sourceType": "website",
+      "primaryUrl": "https://sleepyowl.co/",
+      "targetMarkets": [
+        "IN"
+      ],
+      "primaryMarket": "IN",
+      "marketScope": "national",
+      "currency": "INR",
+      "operationalLocations": []
+    },
+    "step2": {
+      "businessName": "Sleepy Owl",
+      "industryCategory": "food_beverage_brands",
+      "sellsTo": "consumers",
+      "sellsVia": "mix",
+      "offerType": "physical",
+      "audienceModel": "single_sided",
+      "lifecycleStage": "mature",
+      "businessDescription": "A coffee brand selling cold brew packs, hot brew bags, instant and filter coffee, premixes and ready-to-drink coffee from its own store, quick-commerce apps, Amazon and retail stores.",
+      "productCategory": "Cold brew and instant coffee for home",
+      "productsServices": [
+        "Cold Brew packs (Dark Roast, French Vanilla, Hazelnut)",
+        "Hot Brew bags",
+        "Instant Coffee",
+        "Filter Instant Coffee",
+        "Premix Coffee",
+        "Ready-to-drink cold coffee",
+        "Mugs and coffee gear"
+      ],
+      "offerSummary": "Easy cafe-style coffee at home: cold brew, hot brew and instant, from Rs. 349.",
+      "differentiators": [
+        "Started cold brew at home in India",
+        "More than 30 products"
+      ],
+      "sensitiveCategoryFlags": [
+        "none"
+      ],
+      "priceRangeLow": 349,
+      "priceRangeHigh": 1535,
+      "pricePosition": "premium",
+      "claimsWithProof": [],
+      "priorityOffering": "Cold Brew packs"
+    },
+    "step3": {
+      "primaryTargetSegment": "Coffee drinkers in Indian metros aged 22 to 40 who want cafe-style coffee at home.",
+      "targetPersona": "A 25 to 35 year old working professional who orders groceries on quick-commerce apps and drinks coffee daily.",
+      "language": "english",
+      "painPoints": [
+        "Cafe coffee is expensive every day",
+        "Instant coffee tastes flat",
+        "No time to brew"
+      ],
+      "desiredOutcome": "More repeat buyers and a bigger share of orders on our own store.",
+      "decisionProcess": "They see the brand on a quick-commerce app or Instagram, try a pack, and reorder from whichever app is open.",
+      "ageRanges": [
+        "18_24",
+        "25_34",
+        "35_44"
+      ],
+      "genderSkew": "even",
+      "buyingTriggers": [
+        "Summer heat",
+        "Running out of coffee"
+      ]
+    },
+    "step4": {
+      "salesChannels": [
+        {
+          "channel": "quick_commerce",
+          "rank": 1,
+          "salesShare": "30_60"
+        },
+        {
+          "channel": "retail_store",
+          "rank": 2,
+          "salesShare": "30_60"
+        },
+        {
+          "channel": "amazon",
+          "rank": 3,
+          "salesShare": "10_30"
+        },
+        {
+          "channel": "own_website",
+          "rank": 4,
+          "salesShare": "under_10"
+        }
+      ],
+      "primaryConversionPath": "buy_online",
+      "trustSignals": [
+        "Over 20,000 reviews",
+        "Sold in more than 7,500 stores"
+      ],
+      "socialHandles": [
+        {
+          "platform": "instagram",
+          "handle": "sleepyowlcoffee"
+        }
+      ],
+      "digitalPresenceLinks": [],
+      "monthlyWebsiteTraffic": "50000_250000",
+      "emailListSize": "50000_250000",
+      "whatsappListSize": "10000_plus",
+      "googleAnalyticsConnected": "unknown",
+      "existingAssets": [
+        "email_automation",
+        "creators"
+      ],
+      "trustSignalProducts": [
+        {
+          "signal": "Over 20,000 reviews",
+          "products": [],
+          "allProducts": true
+        },
+        {
+          "signal": "Sold in more than 7,500 stores",
+          "products": [],
+          "allProducts": true
+        }
+      ],
+      "smsListSize": "none",
+      "communitySize": "none",
+      "emailListConsent": "yes",
+      "smsListConsent": "notSure",
+      "whatsappListConsent": "yes",
+      "closedSalesSentToAdPlatforms": "unknown"
+    },
+    "step5": {
+      "primaryGoal": "revenue_growth",
+      "monthlyMarketingBudget": 12500000,
+      "paidAdsShare": "most",
+      "marketingHandler": "in_house_team",
+      "contentCapacity": "high",
+      "marketingHoursPerWeek": "fortyPlus",
+      "creativeCapabilities": [
+        "video",
+        "photography",
+        "design",
+        "copywriting"
+      ],
+      "deliveryDeadline": "noFixedDeadline",
+      "knownCompetitorStatus": "provided",
+      "knownCompetitors": [
+        "Blue Tokai",
+        "Rage Coffee"
+      ],
+      "currentMarketingActivity": [
+        {
+          "channel": "Meta Ads",
+          "channelId": "meta_ads",
+          "status": "active",
+          "workingAssessment": "unclear",
+          "monthlySpendAmount": 4500000,
+          "shareOfSpend": "30_60"
+        },
+        {
+          "channel": "Amazon Sponsored Products",
+          "channelId": "amazon_sponsored_products",
+          "status": "active",
+          "workingAssessment": "clearly_working",
+          "monthlySpendAmount": 2500000,
+          "shareOfSpend": "10_30"
+        },
+        {
+          "channel": "Google Search Ads",
+          "channelId": "google_search_ads",
+          "status": "active",
+          "workingAssessment": "unclear",
+          "monthlySpendAmount": 1500000,
+          "shareOfSpend": "10_30"
+        },
+        {
+          "channel": "Influencer Marketing",
+          "channelId": "influencer_marketing",
+          "status": "active",
+          "workingAssessment": "unclear",
+          "monthlySpendAmount": 1500000,
+          "shareOfSpend": "10_30"
+        }
+      ],
+      "peakSeasons": [
+        "summer",
+        "diwali"
+      ],
+      "currentOffers": [
+        "10% off with code SPL10",
+        "Free mug with premix coffee",
+        "Subscription"
+      ],
+      "constraints": []
+    },
+    "step6": {
+      "averageOrderValueAmount": 550,
+      "monthlyOrderVolume": "90000",
+      "grossMarginBand": "from_40_to_60_percent",
+      "paybackWindow": "withinThreeMonths",
+      "avgCustomerRetention": "mostly_repeat",
+      "repeatPurchaseFrequency": "monthly",
+      "subscriptionOffered": true,
+      "customersToDate": 1000000,
+      "customersFoundBy": "Quick-commerce apps and Instagram",
+      "monthlyCapacity": "no_limit"
+    },
+    "step7": {
+      "confirmFocus": true,
+      "confirmBusiness": true,
+      "confirmAudience": true,
+      "confirmGoals": true,
+      "confirmEconomics": true,
+      "readyToGenerate": true,
+      "dataConsentOptIn": false,
+      "privacyProcessingConsent": true,
+      "aiProcessingConsent": true
+    }
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "fixtureVersion": "1.0",
+  "fixtureStatus": "ready",
+  "slug": "aanura-in",
+  "displayName": "AANURA (IN, early-stage jewellery, public facts, assumed figures)",
+  "wizard": {
+    "step1": {
+      "title": "AANURA first customers",
+      "marketingTargetType": "whole_business",
+      "focusName": "AANURA",
+      "sourceType": "website",
+      "primaryUrl": "https://aanura.com/",
+      "targetMarkets": [
+        "IN"
+      ],
+      "primaryMarket": "IN",
+      "marketScope": "national",
+      "currency": "INR",
+      "operationalLocations": []
+    },
+    "step2": {
+      "businessName": "AANURA",
+      "industryCategory": "fashion_apparel",
+      "sellsTo": "consumers",
+      "sellsVia": "own_channel",
+      "offerType": "physical",
+      "audienceModel": "single_sided",
+      "lifecycleStage": "launch",
+      "businessDescription": "A new demi-fine jewellery brand selling gold- and rhodium-plated stainless-steel rings, earrings, chains, ethnic pieces and men's bracelets from its own store, WhatsApp and a studio in Noida.",
+      "productCategory": "Demi-fine everyday and ethnic jewellery",
+      "productsServices": [
+        "Anti-tarnish waterproof chains",
+        "Hoop and stud earrings",
+        "Pendant necklaces",
+        "Rings",
+        "Ethnic jhumkas and kundan sets",
+        "Men's bracelets and kadas"
+      ],
+      "offerSummary": "Everyday jewellery in plated 316L stainless steel that does not tarnish, mostly Rs. 899 to Rs. 2,200.",
+      "differentiators": [
+        "Waterproof, anti-tarnish 316L stainless steel",
+        "Studio in Noida to try pieces on"
+      ],
+      "sensitiveCategoryFlags": [
+        "none"
+      ],
+      "priceRangeLow": 899,
+      "priceRangeHigh": 4634,
+      "pricePosition": "about_same",
+      "claimsWithProof": [
+        {
+          "claim": "Hypoallergenic, waterproof and anti-tarnish",
+          "proof": null
+        }
+      ],
+      "priorityOffering": "Anti-tarnish waterproof chains"
+    },
+    "step3": {
+      "primaryTargetSegment": "Working women in Delhi NCR and other metros aged 22 to 40 who wear jewellery every day.",
+      "targetPersona": "A 25 to 35 year old who wants affordable jewellery she can wear daily without it tarnishing.",
+      "language": "english",
+      "painPoints": [
+        "Fashion jewellery tarnishes in weeks",
+        "Gold is too expensive to wear daily",
+        "Earrings that irritate the skin"
+      ],
+      "desiredOutcome": "Our first steady flow of online orders, so we know which pieces and audiences work.",
+      "decisionProcess": "They find a piece on Instagram, check the price and photos, sometimes ask on WhatsApp, then order or visit the studio.",
+      "ageRanges": [
+        "18_24",
+        "25_34",
+        "35_44"
+      ],
+      "genderSkew": "mostly_women",
+      "buyingTriggers": [
+        "Festivals and weddings",
+        "Gifting"
+      ]
+    },
+    "step4": {
+      "salesChannels": [
+        {
+          "channel": "own_website",
+          "rank": 1,
+          "salesShare": "over_60"
+        },
+        {
+          "channel": "whatsapp",
+          "rank": 2,
+          "salesShare": "10_30"
+        },
+        {
+          "channel": "retail_store",
+          "rank": 3,
+          "salesShare": "under_10"
+        }
+      ],
+      "primaryConversionPath": "buy_online",
+      "trustSignals": [
+        "50,000+ happy customers",
+        "Studio in Noida to try pieces on"
+      ],
+      "socialHandles": [
+        {
+          "platform": "instagram",
+          "handle": "aanura_jewellery"
+        }
+      ],
+      "digitalPresenceLinks": [],
+      "monthlyWebsiteTraffic": "2000_10000",
+      "emailListSize": "under_500",
+      "whatsappListSize": "500_2000",
+      "googleAnalyticsConnected": "unknown",
+      "existingAssets": [
+        "none"
+      ],
+      "smsListSize": "none",
+      "communitySize": "none",
+      "emailListConsent": "notSure",
+      "smsListConsent": "notSure",
+      "whatsappListConsent": "yes",
+      "closedSalesSentToAdPlatforms": false,
+      "trustSignalProducts": [
+        {
+          "signal": "50,000+ happy customers",
+          "products": [],
+          "allProducts": true
+        },
+        {
+          "signal": "Studio in Noida to try pieces on",
+          "products": [],
+          "allProducts": true
+        }
+      ]
+    },
+    "step5": {
+      "primaryGoal": "new_customers",
+      "monthlyMarketingBudget": 100000,
+      "paidAdsShare": "most",
+      "marketingHandler": "founder_led",
+      "contentCapacity": "low",
+      "marketingHoursPerWeek": "fiveToTen",
+      "creativeCapabilities": [
+        "photography"
+      ],
+      "deliveryDeadline": "noFixedDeadline",
+      "knownCompetitorStatus": "none_known",
+      "knownCompetitors": [],
+      "currentMarketingActivity": [
+        {
+          "channel": "Meta Ads",
+          "channelId": "meta_ads",
+          "status": "active",
+          "workingAssessment": "unclear",
+          "monthlySpendAmount": 80000,
+          "shareOfSpend": "over_60",
+          "timeRunning": "6 months"
+        }
+      ],
+      "peakSeasons": [
+        "diwali",
+        "wedding_season"
+      ],
+      "currentOffers": [
+        "Up to 65% off launch prices",
+        "Extra 10% off prepaid orders"
+      ],
+      "constraints": [],
+      "additionalContext": "We launched in December 2025 and sell about Rs. 3 lakh a month."
+    },
+    "step6": {
+      "averageOrderValueAmount": 1300,
+      "monthlyOrderVolume": "230",
+      "grossMarginBand": "from_60_to_80_percent",
+      "paybackWindow": "firstOrder",
+      "avgCustomerRetention": "one_time_buyers",
+      "repeatPurchaseFrequency": "every_few_months",
+      "subscriptionOffered": false,
+      "customersToDate": 2000,
+      "customersFoundBy": "Instagram and people visiting the Noida studio",
+      "monthlyCapacity": 1000
+    },
+    "step7": {
+      "confirmFocus": true,
+      "confirmBusiness": true,
+      "confirmAudience": true,
+      "confirmGoals": true,
+      "confirmEconomics": true,
+      "readyToGenerate": true,
+      "dataConsentOptIn": false,
+      "privacyProcessingConsent": true,
+      "aiProcessingConsent": true
+    }
+  }
+}

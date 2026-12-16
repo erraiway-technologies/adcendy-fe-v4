@@ -286,12 +286,32 @@ export class CampaignWizardPage {
       await this.fill('primaryUrl', step.primaryUrl);
     }
 
+    // The wizard opens a free draft (V3-329 onward); it no longer creates the campaign itself.
     const campaignResponsePromise = this.page.waitForResponse((response) =>
-      isMutation(response, 'POST', '/v1/campaigns'),
+      isMutation(response, 'POST', '/api/v2/wizard/drafts'),
     );
     const patchResponsePromise = this.page.waitForResponse((response) =>
       isMutation(response, 'PATCH', '/api/v2/wizard/steps/1'),
     );
+    // Step 2 saves with the version the wizard reloads after step 1; saving
+    // before that reload lands sends a stale version (409). Record the state
+    // reloads that complete after the step 1 save.
+    let step1Saved = false;
+    void patchResponsePromise.then(() => {
+      step1Saved = true;
+    });
+    const stateReloads = new Set<string>();
+    const recordReload = (response: Response) => {
+      if (
+        step1Saved &&
+        response.ok() &&
+        response.request().method() === 'GET' &&
+        responsePath(response).startsWith('/api/v2/wizard/state/')
+      ) {
+        stateReloads.add(responsePath(response));
+      }
+    };
+    this.page.on('response', recordReload);
     const [campaignResponse] = await this.submitStep(
       1,
       'Continue',
@@ -306,6 +326,12 @@ export class CampaignWizardPage {
       const currentUrl = new URL(this.page.url());
       this.report.campaignId = currentUrl.searchParams.get('draftCampaignId') ?? undefined;
     }
+    await expect
+      .poll(() => stateReloads.has(`/api/v2/wizard/state/${this.report.campaignId}`), {
+        message: 'The wizard should reload the draft after step 1 saves (a refused reload, e.g. 429, leaves step 2 on a stale version)',
+      })
+      .toBe(true);
+    this.page.off('response', recordReload);
     await this.assertStep(2);
   }
 
@@ -334,6 +360,7 @@ export class CampaignWizardPage {
     await this.fill('priceRangeLow', String(step.priceRangeLow));
     await this.fill('priceRangeHigh', String(step.priceRangeHigh));
     await this.fill('offerSummary', step.offerSummary);
+    await this.fill('priorityOffering', step.priorityOffering);
     await this.addTags('differentiators', step.differentiators);
     for (const flag of step.sensitiveCategoryFlags) {
       await this.chooseSensitiveFlag(flag);
@@ -421,6 +448,7 @@ export class CampaignWizardPage {
     }
 
     await this.addTags('trustSignals', step.trustSignals);
+    await this.populateTrustSignalProducts(step.trustSignalProducts);
     if (step.monthlyWebsiteTraffic) {
       await this.chooseSelect('monthlyWebsiteTraffic', step.monthlyWebsiteTraffic);
     }
@@ -434,10 +462,56 @@ export class CampaignWizardPage {
     if (step.whatsappListSize) {
       await this.chooseSelect('whatsappListSize', step.whatsappListSize);
     }
+    for (const fieldPath of ['smsListSize', 'communitySize'] as const) {
+      if (step[fieldPath]) {
+        await this.chooseSelect(fieldPath, step[fieldPath]!);
+      }
+    }
+    // Asked only where the market's consent rule asks it; the three lists share one option list.
+    for (const fieldPath of ['emailListConsent', 'smsListConsent', 'whatsappListConsent'] as const) {
+      if (step[fieldPath]) {
+        await this.chooseSelectByLabel(fieldPath, await this.optionLabel('emailListConsent', step[fieldPath]!));
+      }
+    }
     for (const asset of step.existingAssets ?? []) {
       await this.chooseCard('existingAssets', asset);
     }
+    if (step.closedSalesSentToAdPlatforms !== undefined) {
+      const labels = { true: 'Yes', false: 'No', unknown: "Don't know" } as const;
+      await this.chooseSelectByLabel(
+        'closedSalesSentToAdPlatforms',
+        labels[String(step.closedSalesSentToAdPlatforms) as keyof typeof labels],
+      );
+    }
     await this.saveStep(4, 'Continue');
+  }
+
+  /**
+   * V3-521: ticks, under each trust signal, the products it is for (or All
+   * products). The wizard shows the question only with a signal and two or
+   * more products; a fixture answer it cannot show is an error, not a skip.
+   */
+  private async populateTrustSignalProducts(answers: Array<{ signal: string; products: string[]; allProducts?: boolean }> | undefined) {
+    if (!answers || answers.length === 0) {
+      return;
+    }
+    const block = this.page.getByTestId('trust-signal-products');
+    await expect(block, 'The trust-signal products question should be visible').toBeVisible();
+    const signals = this.fixture.wizard.step4.trustSignals ?? [];
+    for (const answer of answers) {
+      const signalIndex = signals.indexOf(answer.signal);
+      if (signalIndex < 0) {
+        throw new Error(`trustSignalProducts names "${answer.signal}", which is not one of the fixture's trust signals`);
+      }
+      const card = block.locator(':scope > div').filter({ hasText: answer.signal }).first();
+      const ticks = answer.allProducts ? ['All products'] : answer.products;
+      for (const label of ticks) {
+        const box = card.getByLabel(label, { exact: true });
+        await expect(box, `Product "${label}" under "${answer.signal}" should be offered`).toBeVisible();
+        await box.click();
+        await expect(box).toHaveAttribute('data-state', 'checked');
+      }
+    }
   }
 
   async populateStep5() {
@@ -551,6 +625,14 @@ export class CampaignWizardPage {
     // v3 P6.
     if (step.customerAcquisitionCost !== undefined) {
       await this.fill('customerAcquisitionCost', String(step.customerAcquisitionCost));
+    }
+    // Step 20 and V3-352: asked of every business.
+    if (step.customersToDate !== undefined) {
+      await this.fill('customersToDate', String(step.customersToDate));
+    }
+    await this.fill('customersFoundBy', step.customersFoundBy);
+    if (step.monthlyCapacity !== undefined) {
+      await this.fill('monthlyCapacity', step.monthlyCapacity === 'no_limit' ? 'no limit' : String(step.monthlyCapacity));
     }
     if (step.subscriptionOffered !== undefined) {
       await this.chooseSelect('subscriptionOffered', step.subscriptionOffered ? 'yes' : 'no');

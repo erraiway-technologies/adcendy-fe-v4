@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { campaignFixtureSchema } from '../../e2e/campaign-wizard/campaign-fixture-schema.mjs';
 
 const minimalFixture = {
@@ -226,4 +227,66 @@ test('rejects normalized-contract length violations before browser execution', (
         issue.path.join('.') === 'wizard.step3.primaryTargetSegment',
     ),
   );
+});
+
+// The wizard's form answers no fixture can give: each was replaced by a newer
+// question and is no longer on screen (an older draft may still carry it).
+// productOrService is answered under the fixture's productsServices.
+const RETIRED_FORM_FIELDS = new Set([
+  'businessType', 'businessModel', 'priceRange', 'monthlyMarketingSpend', 'paidMediaBudgetRange',
+  'monthlyRevenue', 'averageOrderValue', 'averageContractValue', 'dealValueBand', 'productOrService',
+]);
+
+function wizardFormFields() {
+  const source = readFileSync(new URL('../../shared/schemas/wizard.ts', import.meta.url), 'utf8');
+  const body = source.slice(source.indexOf('export const step1Schema'), source.indexOf('const requiredAnswerSchema'));
+  return new Set([...body.matchAll(/^  (\w+): /gm)].map((match) => match[1]));
+}
+
+function fixtureFields() {
+  const steps = campaignFixtureSchema.shape.wizard.shape;
+  return new Set(Object.values(steps).flatMap((step) => Object.keys(step.shape ?? step.def?.shape ?? {})));
+}
+
+test('a fixture can answer every question the wizard form asks', () => {
+  const form = wizardFormFields();
+  const fixture = fixtureFields();
+  assert.ok(form.size > 60, `read only ${form.size} form fields; the source layout changed`);
+  const unanswerable = [...form].filter((field) => !fixture.has(field) && !RETIRED_FORM_FIELDS.has(field));
+  assert.deepEqual(unanswerable, [], 'add these wizard questions to the fixture schema and the wizard driver');
+  const staleRetired = [...RETIRED_FORM_FIELDS].filter((field) => !form.has(field));
+  assert.deepEqual(staleRetired, [], 'these retired fields are gone from the form; drop them from the list');
+});
+
+test('takes the newer wizard answers and only their legal values', () => {
+  const answered = structuredClone(minimalFixture);
+  answered.wizard.step2.priorityOffering = 'Test service';
+  Object.assign(answered.wizard.step4, {
+    smsListSize: 'notSure',
+    communitySize: '2000_10000',
+    emailListConsent: 'yes',
+    smsListConsent: 'notSure',
+    whatsappListConsent: 'no',
+    trustSignalProducts: [{ signal: 'Verified test signal', products: [], allProducts: true }],
+    closedSalesSentToAdPlatforms: 'unknown',
+  });
+  for (const capacity of [0, 300, 'no_limit']) {
+    Object.assign(answered.wizard.step6, { customersToDate: 0, customersFoundBy: 'Referrals', monthlyCapacity: capacity });
+    assert.equal(campaignFixtureSchema.safeParse(answered).success, true, `capacity ${capacity}`);
+  }
+  const illegal = [
+    ['step4', 'emailListConsent', 'maybe'],
+    ['step4', 'communitySize', 'unknown'],
+    ['step4', 'closedSalesSentToAdPlatforms', 'yes'],
+    ['step6', 'customersToDate', 2.5],
+    ['step6', 'customersToDate', -1],
+    ['step6', 'monthlyCapacity', 'unlimited'],
+  ];
+  for (const [step, field, value] of illegal) {
+    const invalid = structuredClone(answered);
+    invalid.wizard[step][field] = value;
+    const result = campaignFixtureSchema.safeParse(invalid);
+    assert.equal(result.success, false, `${field}=${value}`);
+    assert.ok(issuePaths(result).some((path) => path.startsWith(`wizard.${step}.${field}`)), `${field}=${value}`);
+  }
 });

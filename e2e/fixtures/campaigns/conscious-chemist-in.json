@@ -1,0 +1,245 @@
+{
+  "fixtureVersion": "1.0",
+  "fixtureStatus": "ready",
+  "slug": "conscious-chemist-in",
+  "displayName": "Conscious Chemist (IN, search-led skincare, public facts, assumed figures)",
+  "wizard": {
+    "step1": {
+      "title": "Conscious Chemist new customers",
+      "marketingTargetType": "whole_business",
+      "focusName": "Conscious Chemist",
+      "sourceType": "website",
+      "primaryUrl": "https://consciouschemist.com/",
+      "targetMarkets": [
+        "IN"
+      ],
+      "primaryMarket": "IN",
+      "marketScope": "national",
+      "currency": "INR",
+      "operationalLocations": []
+    },
+    "step2": {
+      "businessName": "Conscious Chemist",
+      "industryCategory": "beauty_personal_care",
+      "sellsTo": "consumers",
+      "sellsVia": "mix",
+      "offerType": "physical",
+      "audienceModel": "single_sided",
+      "lifecycleStage": "scaling",
+      "businessDescription": "A performance-driven skincare and haircare brand selling sunscreens, serums, acne and pigmentation treatments, and hair-fall care from its own store, Amazon, Nykaa and quick-commerce apps.",
+      "productCategory": "Active-ingredient skincare and haircare",
+      "productsServices": [
+        "Sun Drink Oil Free Sunscreen SPF 50",
+        "Peach The Sun Sunscreen SPF 50",
+        "Acne Spot Corrector Gel",
+        "Trubiom Pigmentation Corrector Gel Cream",
+        "Defender Multi Peptide Retinol Night Cream",
+        "5 Antioxidant Skin Brightening Serum",
+        "Anti-Hairfall Shampoo",
+        "Hair Growth Serum"
+      ],
+      "offerSummary": "Sunscreens and targeted skin and hair treatments with named actives, priced Rs. 299 to Rs. 799.",
+      "differentiators": [
+        "Every product named after its active ingredient and what it treats",
+        "Priced under Rs. 800"
+      ],
+      "sensitiveCategoryFlags": [
+        "none"
+      ],
+      "priceRangeLow": 299,
+      "priceRangeHigh": 799,
+      "pricePosition": "about_same",
+      "claimsWithProof": [
+        {
+          "claim": "97% reduction in acne size in 6 hours (Acne Spot Corrector Gel)",
+          "proof": null
+        },
+        {
+          "claim": "98% reported zero white cast (Peach The Sun sunscreen)",
+          "proof": null
+        },
+        {
+          "claim": "Dermatologist tested and cruelty-free",
+          "proof": null
+        }
+      ],
+      "priorityOffering": "Sunscreens"
+    },
+    "step3": {
+      "primaryTargetSegment": "Women and men in Indian cities aged 18 to 34 with acne, tanning or pigmentation.",
+      "targetPersona": "A 20 to 30 year old who researches ingredients online, compares sunscreens and serums, and buys on price and reviews.",
+      "language": "english",
+      "painPoints": [
+        "Acne and marks that will not clear",
+        "Sunscreens that leave a white cast or feel greasy",
+        "Hair fall"
+      ],
+      "desiredOutcome": "More first orders from people searching for a specific skin problem, at a cost the first order pays for.",
+      "decisionProcess": "They search for the problem or ingredient, read reviews and compare on Amazon or Nykaa, then buy where the price is best.",
+      "ageRanges": [
+        "18_24",
+        "25_34"
+      ],
+      "genderSkew": "mostly_women",
+      "buyingTriggers": [
+        "Summer and tanning",
+        "A breakout before an event"
+      ]
+    },
+    "step4": {
+      "salesChannels": [
+        {
+          "channel": "amazon",
+          "rank": 1,
+          "salesShare": "30_60"
+        },
+        {
+          "channel": "own_website",
+          "rank": 2,
+          "salesShare": "30_60"
+        },
+        {
+          "channel": "quick_commerce",
+          "rank": 3,
+          "salesShare": "10_30"
+        },
+        {
+          "channel": "nykaa",
+          "rank": 4,
+          "salesShare": "under_10"
+        }
+      ],
+      "primaryConversionPath": "buy_online",
+      "trustSignals": [
+        "5 Million+ customers",
+        "As seen on Shark Tank India",
+        "Dermatologist tested"
+      ],
+      "socialHandles": [
+        {
+          "platform": "instagram",
+          "handle": "consciouschemistindia"
+        }
+      ],
+      "digitalPresenceLinks": [],
+      "monthlyWebsiteTraffic": "250000_1000000",
+      "emailListSize": "50000_250000",
+      "whatsappListSize": "10000_plus",
+      "googleAnalyticsConnected": "unknown",
+      "existingAssets": [
+        "creators",
+        "referral_programme"
+      ],
+      "trustSignalProducts": [
+        {
+          "signal": "5 Million+ customers",
+          "products": [],
+          "allProducts": true
+        },
+        {
+          "signal": "As seen on Shark Tank India",
+          "products": [],
+          "allProducts": true
+        },
+        {
+          "signal": "Dermatologist tested",
+          "products": [],
+          "allProducts": true
+        }
+      ],
+      "smsListSize": "notSure",
+      "communitySize": "none",
+      "emailListConsent": "yes",
+      "smsListConsent": "notSure",
+      "whatsappListConsent": "yes",
+      "closedSalesSentToAdPlatforms": false
+    },
+    "step5": {
+      "primaryGoal": "new_customers",
+      "monthlyMarketingBudget": 15000000,
+      "paidAdsShare": "most",
+      "marketingHandler": "in_house_team",
+      "contentCapacity": "high",
+      "marketingHoursPerWeek": "fortyPlus",
+      "creativeCapabilities": [
+        "video",
+        "photography",
+        "design",
+        "copywriting"
+      ],
+      "deliveryDeadline": "noFixedDeadline",
+      "knownCompetitorStatus": "provided",
+      "knownCompetitors": [
+        "Deconstruct",
+        "Pilgrim"
+      ],
+      "currentMarketingActivity": [
+        {
+          "channel": "Meta Ads",
+          "channelId": "meta_ads",
+          "status": "active",
+          "workingAssessment": "unclear",
+          "monthlySpendAmount": 7000000,
+          "shareOfSpend": "30_60"
+        },
+        {
+          "channel": "Amazon Sponsored Products",
+          "channelId": "amazon_sponsored_products",
+          "status": "active",
+          "workingAssessment": "clearly_working",
+          "monthlySpendAmount": 3500000,
+          "shareOfSpend": "10_30"
+        },
+        {
+          "channel": "Google Search Ads",
+          "channelId": "google_search_ads",
+          "status": "active",
+          "workingAssessment": "unclear",
+          "monthlySpendAmount": 3000000,
+          "shareOfSpend": "10_30"
+        },
+        {
+          "channel": "Influencer Marketing",
+          "channelId": "influencer_marketing",
+          "status": "active",
+          "workingAssessment": "unclear",
+          "monthlySpendAmount": 1500000,
+          "shareOfSpend": "10_30"
+        }
+      ],
+      "peakSeasons": [
+        "summer",
+        "diwali"
+      ],
+      "currentOffers": [
+        "Flat 25% off",
+        "Build your box: 3 sunscreens for Rs. 799",
+        "Extra 5% off prepaid orders"
+      ],
+      "constraints": []
+    },
+    "step6": {
+      "averageOrderValueAmount": 600,
+      "monthlyOrderVolume": "100000",
+      "grossMarginBand": "from_60_to_80_percent",
+      "paybackWindow": "firstOrder",
+      "avgCustomerRetention": "some_repeat",
+      "repeatPurchaseFrequency": "every_few_months",
+      "subscriptionOffered": false,
+      "customersToDate": 5000000,
+      "customersFoundBy": "Instagram ads and Amazon search",
+      "monthlyCapacity": 50000
+    },
+    "step7": {
+      "confirmFocus": true,
+      "confirmBusiness": true,
+      "confirmAudience": true,
+      "confirmGoals": true,
+      "confirmEconomics": true,
+      "readyToGenerate": true,
+      "dataConsentOptIn": false,
+      "privacyProcessingConsent": true,
+      "aiProcessingConsent": true
+    }
+  }
+}
