@@ -16,6 +16,7 @@ import {
 } from '@/hooks/useOpsV2';
 import { ReviewStatusBadge } from '@/shared/components/reviews/ReviewStatusBadge';
 import { SectionContentView } from '@/shared/components/ops/SectionContentView';
+import { SectionEvidencePanel } from '@/shared/components/ops/SectionEvidencePanel';
 import { SectionTextEditor } from '@/shared/components/ops/SectionTextEditor';
 import {
   formatCampaignOpsStatus,
@@ -313,16 +314,26 @@ export default function SectionReviewDetailPage() {
 
             <Card className="border-border bg-card">
               <CardHeader>
-                <CardTitle>Question + Schema</CardTitle>
+                <CardTitle>What this section was written from</CardTitle>
+                <CardDescription>Check its figures and claims against these before you approve.</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-sm text-foreground">{detail.renderedQuestion || 'Not available'}</p>
-                <pre className="max-h-[320px] overflow-auto rounded-md border border-border bg-background p-3 text-xs">
-                  {toJsonPreview(detail.answerSchema)}
-                </pre>
+              <CardContent>
+                <SectionEvidencePanel evidence={detail.evidence} />
               </CardContent>
             </Card>
           </div>
+
+          <Card className="border-border bg-card">
+            <CardHeader>
+              <CardTitle>Question + Schema</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-sm text-foreground">{detail.renderedQuestion || 'Not available'}</p>
+              <pre className="max-h-[320px] overflow-auto rounded-md border border-border bg-background p-3 text-xs">
+                {toJsonPreview(detail.answerSchema)}
+              </pre>
+            </CardContent>
+          </Card>
 
           <Card className="border-border bg-card">
             <CardHeader>

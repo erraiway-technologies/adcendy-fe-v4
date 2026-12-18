@@ -181,6 +181,8 @@ export const step2Schema = z.object({
   priceRangeHigh: amountTextSchema,
   differentiators: z.array(tagItemSchema).max(10, 'Add up to 10 differentiators').default([]),
   trustSignals: z.array(tagItemSchema).max(20, 'Add up to 20 trust signals').default([]),
+  // V3-542: a business with no reviews, press or certifications yet says so.
+  trustSignalsNoneYet: z.boolean().default(false),
   // V3-521: the products each trust signal is for, or all of them.
   trustSignalProducts: z
     .array(z.object({ signal: z.string(), products: z.array(z.string()), allProducts: z.boolean().optional() }))

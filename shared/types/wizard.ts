@@ -829,6 +829,8 @@ export interface WizardPreviewStep3 {
 export interface WizardPreviewStep4 {
   constraints?: string[];
   trustSignals?: string[];
+  /** V3-542: the business has no trust signals yet. */
+  trustSignalsNoneYet?: boolean;
   /** V3-521: the products each trust signal is for, or all of them. */
   trustSignalProducts?: Array<{ signal: string; products: string[]; allProducts?: boolean }>;
   monthlyMarketingSpend?: MonthlyMarketingSpend;

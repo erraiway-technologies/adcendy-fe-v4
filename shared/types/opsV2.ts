@@ -148,6 +148,35 @@ export interface SectionReviewDetail extends SectionReviewItem {
   approvalGate?: SectionReviewApprovalGate | null;
   /** V3-482: what the reviewer can edit, and what holds approval now. */
   sectionEdit?: SectionEditState | null;
+  /** V3-549: what the section was written from. */
+  evidence?: SectionEvidencePanel | null;
+}
+
+/** V3-549: the section's inputs, grouped, and figures no input holds. */
+export interface SectionEvidencePanel {
+  groups: Array<{ title: string; items: Array<{ label: string; value: string }>; more: number }>;
+  figuresNotFound: string[];
+}
+
+/** V3-549: the evidence panel as the API gives it; null when absent or malformed. */
+export function normalizeSectionEvidencePanel(value: unknown): SectionEvidencePanel | null {
+  const record = asRecord(value);
+  if (!record) return null;
+  const groups = asArray(record.groups).flatMap((entry) => {
+    const group = asRecord(entry);
+    if (!group || typeof group.title !== 'string') return [];
+    const items = asArray(group.items).flatMap((item) => {
+      const row = asRecord(item);
+      return row && typeof row.label === 'string' && typeof row.value === 'string'
+        ? [{ label: row.label, value: row.value }]
+        : [];
+    });
+    return [{ title: group.title, items, more: typeof group.more === 'number' ? group.more : 0 }];
+  });
+  const figuresNotFound = asArray(record.figuresNotFound).filter(
+    (entry): entry is string => typeof entry === 'string',
+  );
+  return { groups, figuresNotFound };
 }
 
 /** V3-482: a failure that holds a section from approval, with its reason. */
@@ -1183,6 +1212,7 @@ export function normalizeSectionReviewDetail(payload: unknown): SectionReviewDet
         }
       : null,
     sectionEdit: normalizeSectionEditState(record.sectionEdit),
+    evidence: normalizeSectionEvidencePanel(record.evidence),
   };
 }
 

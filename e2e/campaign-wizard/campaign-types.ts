@@ -62,6 +62,8 @@ export interface CampaignFixture {
       primaryConversionPath: string;
       contactMethods?: string[];
       trustSignals?: string[];
+      /** V3-542: the business has no trust signals yet. */
+      trustSignalsNoneYet?: boolean;
       socialHandles?: Array<{ platform: string; handle: string }>;
       digitalPresenceLinks?: Array<{ type: string; url: string; label?: string }>;
       googleAnalyticsConnected?: boolean | 'unknown' | '';

@@ -290,3 +290,15 @@ test('takes the newer wizard answers and only their legal values', () => {
     assert.ok(issuePaths(result).some((path) => path.startsWith(`wizard.${step}.${field}`)), `${field}=${value}`);
   }
 });
+
+// V3-542: 'none yet' answers the trust-signals question on a manual-only site.
+test('a manual-only fixture answers trust signals with a signal or "none yet"', () => {
+  const silent = structuredClone(minimalFixture);
+  silent.wizard.step1.sourceType = 'manual_only';
+  silent.wizard.step4.trustSignals = [];
+  assert.ok(issuePaths(campaignFixtureSchema.safeParse(silent)).includes('wizard.step4.trustSignals'));
+
+  const noneYet = structuredClone(silent);
+  noneYet.wizard.step4.trustSignalsNoneYet = true;
+  assert.equal(campaignFixtureSchema.safeParse(noneYet).success, true);
+});

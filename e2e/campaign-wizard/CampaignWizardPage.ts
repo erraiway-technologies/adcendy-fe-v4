@@ -448,6 +448,10 @@ export class CampaignWizardPage {
     }
 
     await this.addTags('trustSignals', step.trustSignals);
+    // V3-542: a business with no trust signals yet says so.
+    if (step.trustSignalsNoneYet === true && (step.trustSignals ?? []).length === 0) {
+      await this.page.locator('#trust-signals-none-yet').click();
+    }
     await this.populateTrustSignalProducts(step.trustSignalProducts);
     if (step.monthlyWebsiteTraffic) {
       await this.chooseSelect('monthlyWebsiteTraffic', step.monthlyWebsiteTraffic);

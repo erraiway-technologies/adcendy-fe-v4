@@ -15,8 +15,9 @@ type Selection = { start: number; end: number };
 /**
  * V3-482: the reviewer corrects a section's text by hand, or has the model
  * rewrite a passage they choose. Either is saved as a new version under a new
- * review task, after the same checks a generated version gets; lines written
- * from the plan's data are locked. Mount it with the review task's id as its
+ * review task, after the same checks a generated version gets; a change to a
+ * line written from the plan's data is applied wherever it prints (V3-584).
+ * Mount it with the review task's id as its
  * key, so each version starts from its own text.
  */
 export function SectionTextEditor(props: {
@@ -144,7 +145,8 @@ export function SectionTextEditor(props: {
                 <summary className="flex cursor-pointer items-center gap-1">
                   <Lock className="h-3 w-3" />
                   {lockedLines.length} line{lockedLines.length === 1 ? ' is' : 's are'} written from the plan&apos;s
-                  data and cannot be changed here
+                  data: a change to {lockedLines.length === 1 ? 'it' : 'them'} is applied wherever the same text prints in
+                  the kit
                 </summary>
                 <pre className="mt-2 max-h-[200px] overflow-auto whitespace-pre-wrap rounded-md border border-border bg-background p-2">
                   {lockedLines.join('\n')}

@@ -630,6 +630,9 @@ function buildLegacyStepDataFromState(
       digitalPresenceLinks: normalizeDigitalPresenceLinks(step4.digitalPresenceLinks),
       trustSignals: normalizeStringList(step4.trustSignals),
       trustSignalProducts: normalizeTrustSignalProducts(step4.trustSignalProducts, normalizeStringList(step4.trustSignals), null),
+      // V3-542: 'none yet' answers the question; sent only with no signal.
+      trustSignalsNoneYet:
+        step4.trustSignalsNoneYet === true && normalizeStringList(step4.trustSignals).length === 0 ? true : undefined,
       googleAnalyticsConnected: normalizeGoogleAnalyticsConnected(step4.googleAnalyticsConnected),
       closedSalesSentToAdPlatforms: normalizeGoogleAnalyticsConnected(step4.closedSalesSentToAdPlatforms),
       monthlyWebsiteTraffic: normalizeNullableString(step4.monthlyWebsiteTraffic),
@@ -763,6 +766,8 @@ function buildPreviewStep4FromState(state: WizardStateResponseV2) {
     paybackWindow: normalizeNullableString(step6.paybackWindow),
     trustSignals: normalizeStringList(step4.trustSignals),
     trustSignalProducts: normalizeTrustSignalProducts(step4.trustSignalProducts, normalizeStringList(step4.trustSignals), null),
+    trustSignalsNoneYet:
+      step4.trustSignalsNoneYet === true && normalizeStringList(step4.trustSignals).length === 0 ? true : undefined,
     googleAnalyticsConnected: normalizeGoogleAnalyticsConnected(step4.googleAnalyticsConnected),
     closedSalesSentToAdPlatforms: normalizeGoogleAnalyticsConnected(step4.closedSalesSentToAdPlatforms),
     monthlyWebsiteTraffic: normalizeNullableString(step4.monthlyWebsiteTraffic),
@@ -969,6 +974,9 @@ function buildStep4Payload(data: Record<string, unknown>) {
     digitalPresenceLinks: normalizeDigitalPresenceLinks(data.digitalPresenceLinks),
     trustSignals: normalizeStringList(data.trustSignals),
     trustSignalProducts: normalizeTrustSignalProducts(data.trustSignalProducts, normalizeStringList(data.trustSignals), null),
+    // V3-542: 'none yet' answers the trust-signals question; sent only with no signal.
+    trustSignalsNoneYet:
+      data.trustSignalsNoneYet === true && normalizeStringList(data.trustSignals).length === 0 ? true : undefined,
     googleAnalyticsConnected: normalizeGoogleAnalyticsConnected(data.googleAnalyticsConnected),
     closedSalesSentToAdPlatforms: normalizeGoogleAnalyticsConnected(data.closedSalesSentToAdPlatforms),
     monthlyWebsiteTraffic: normalizeNullableString(data.monthlyWebsiteTraffic),

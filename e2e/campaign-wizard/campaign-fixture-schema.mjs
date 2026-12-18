@@ -224,6 +224,8 @@ const step4Schema = z
     ]),
     contactMethods: z.array(z.enum(['website', 'phone', 'message'])).optional(),
     trustSignals: boundedStringList(200).max(20).default([]),
+    // V3-542: 'none yet' answers the trust-signals question.
+    trustSignalsNoneYet: z.boolean().optional(),
     socialHandles: z.array(socialHandleSchema).default([]),
     digitalPresenceLinks: z.array(digitalPresenceSchema).default([]),
     googleAnalyticsConnected: z.union([z.boolean(), z.literal('unknown'), z.literal('')]).default(''),
@@ -506,11 +508,11 @@ export const campaignFixtureSchema = z
         message: 'contactMethods is required when the customer gets in touch or books an appointment',
       });
     }
-    if (step1.sourceType === 'manual_only' && step4.trustSignals.length === 0) {
+    if (step1.sourceType === 'manual_only' && step4.trustSignals.length === 0 && step4.trustSignalsNoneYet !== true) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['wizard', 'step4', 'trustSignals'],
-        message: 'trustSignals is required for manual_only source',
+        message: 'trustSignals or trustSignalsNoneYet is required for manual_only source',
       });
     }
     const ranks = step4.salesChannels.map((channel) => channel.rank);

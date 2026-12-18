@@ -175,6 +175,7 @@ const EMPTY_STEP_2_VALUES: Step2FormData = {
   priceRangeHigh: '',
   differentiators: [],
   trustSignals: [],
+  trustSignalsNoneYet: false,
   trustSignalProducts: [],
   sensitiveCategoryFlags: [],
   complianceSensitiveClaims: [],
@@ -2802,6 +2803,8 @@ export function CampaignWizardModal({
         (savedChannelsData.trustSignals as string[] | string | undefined) ??
           (savedData.trustSignals as string[] | string | undefined),
       ),
+      trustSignalsNoneYet:
+        (savedChannelsData.trustSignalsNoneYet ?? savedData.trustSignalsNoneYet) === true,
       trustSignalProducts: normalizeTrustSignalProducts(
         savedChannelsData.trustSignalProducts ?? savedData.trustSignalProducts,
         normalizeListItems(
@@ -3425,6 +3428,11 @@ export function CampaignWizardModal({
       }))
       .filter((item) => item.type && item.url),
     trustSignals: normalizeListItems(step2Values.trustSignals),
+    // V3-542: sent only while no signal is listed.
+    trustSignalsNoneYet:
+      step2Values.trustSignalsNoneYet === true && normalizeListItems(step2Values.trustSignals).length === 0
+        ? true
+        : undefined,
     trustSignalProducts: normalizeTrustSignalProducts(
       step2Values.trustSignalProducts,
       normalizeListItems(step2Values.trustSignals),
@@ -5737,6 +5745,17 @@ export function CampaignWizardModal({
                     })}
                     error={getArrayFieldError(step2Form.formState.errors.trustSignals)}
                   />
+
+                  {watchedTrustSignals.length === 0 ? (
+                    <CheckSummaryCard
+                      id="trust-signals-none-yet"
+                      checked={step2Form.watch('trustSignalsNoneYet') === true}
+                      onCheckedChange={(next) =>
+                        step2Form.setValue('trustSignalsNoneYet', next, { shouldDirty: true, shouldValidate: true })
+                      }
+                      label="None yet - we don't have reviews, ratings, press, certifications or awards to point to"
+                    />
+                  ) : null}
 
                   <TrustSignalProductsField
                     signals={watchedTrustSignals}
