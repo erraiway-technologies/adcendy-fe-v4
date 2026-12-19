@@ -227,9 +227,16 @@ export const adminReviewRealAdapter: AdminReviewAdapter = {
     pageSize?: number;
     q?: string;
     status?: CampaignStatus | AdminCampaignStatus;
+    /** Several statuses: a campaign in any of them is listed. */
+    statuses?: readonly (CampaignStatus | AdminCampaignStatus)[];
   }): Promise<AdminCampaignSummary[]> {
+    // Several statuses go as one comma-separated value (the list reads either).
+    const { statuses, ...rest } = params ?? {};
     const response = await http<ApiResponse<AdminCampaignListResponse>>('/v1/admin/campaigns', {
-      query: params,
+      query: {
+        ...rest,
+        ...(statuses && statuses.length > 0 ? { status: [...new Set(statuses)].join(',') } : {}),
+      },
     });
 
     return response.data.items;

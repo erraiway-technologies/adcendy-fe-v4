@@ -124,11 +124,16 @@ export const adminReviewMockAdapter: AdminReviewAdapter = {
     pageSize?: number;
     q?: string;
     status?: CampaignStatus | AdminCampaignStatus;
+    /** Several statuses: a campaign in any of them is listed. */
+    statuses?: readonly (CampaignStatus | AdminCampaignStatus)[];
   }): Promise<AdminCampaignSummary[]> {
     await delay(180);
     const query = params?.q?.trim().toLowerCase();
     return adminCampaigns.filter((campaign) => {
       if (params?.status && campaign.status !== params.status) {
+        return false;
+      }
+      if (params?.statuses && params.statuses.length > 0 && !params.statuses.includes(campaign.status)) {
         return false;
       }
 

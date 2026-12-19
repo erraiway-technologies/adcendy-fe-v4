@@ -48,6 +48,8 @@ export const adminReviewRepository = {
     pageSize?: number;
     q?: string;
     status?: CampaignStatus | AdminCampaignStatus;
+    /** Several statuses: a campaign in any of them is listed. */
+    statuses?: readonly (CampaignStatus | AdminCampaignStatus)[];
   }): Promise<AdminCampaignSummary[]> {
     return adapter.listAdminCampaigns(params);
   },

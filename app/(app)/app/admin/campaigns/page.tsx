@@ -16,13 +16,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
   Table,
   TableBody,
   TableCell,
@@ -44,10 +37,15 @@ function formatDate(value: string) {
 export default function AdminCampaignsPage() {
   const { user, isLoading } = useAuth();
   const [search, setSearch] = useState('');
-  const [status, setStatus] = useState<'ALL' | AdminCampaignStatus>('ALL');
+  // Operator 2026-12-19: any number of statuses at once; none picked is every status.
+  const [statuses, setStatuses] = useState<AdminCampaignStatus[]>([]);
+  const toggleStatus = (value: AdminCampaignStatus) =>
+    setStatuses((current) =>
+      current.includes(value) ? current.filter((entry) => entry !== value) : [...current, value],
+    );
   const campaignsQuery = useAdminCampaigns({
     q: search.trim() || undefined,
-    status: status === 'ALL' ? undefined : status,
+    statuses: statuses.length > 0 ? statuses : undefined,
     pageSize: 25,
   }, user?.role === 'ADMIN');
 
@@ -76,18 +74,18 @@ export default function AdminCampaignsPage() {
   return (
     <div className="space-y-6 p-6">
       <div className="space-y-2">
-        <h1 className="font-space-grotesk text-3xl font-bold text-foreground">Admin Campaigns</h1>
+        <h1 className="font-space-grotesk text-3xl font-bold text-foreground">All campaigns</h1>
         <p className="text-muted-foreground">
-          Operational campaign list backed by `GET /v1/admin/campaigns`.
+          Every client campaign, newest first, with its status and its runs.
         </p>
       </div>
 
       <Card className="border-border bg-card">
         <CardHeader>
           <CardTitle>Filters</CardTitle>
-          <CardDescription>Search by title or owner and filter by campaign status.</CardDescription>
+          <CardDescription>Search by title, and pick one or more statuses.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4 md:grid-cols-[minmax(0,1fr)_220px]">
+        <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="campaign-search">Search</Label>
             <Input
@@ -98,21 +96,43 @@ export default function AdminCampaignsPage() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="campaign-status">Status</Label>
-            <Select value={status} onValueChange={(value) => setStatus(value as typeof status)}>
-              <SelectTrigger id="campaign-status">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL">All statuses</SelectItem>
-                {/* V3-449: the backend's own values, in the admin's words. */}
-                {ADMIN_CAMPAIGN_STATUS_VALUES.map((value) => (
-                  <SelectItem key={value} value={value}>
+            <div className="flex items-center justify-between gap-2">
+              <Label id="campaign-status-label">Status</Label>
+              <span className="text-xs text-muted-foreground" data-testid="campaign-status-summary">
+                {statuses.length === 0 ? 'All statuses' : `${statuses.length} selected`}
+              </span>
+            </div>
+            {/* V3-449: the backend's own values, in the admin's words. */}
+            <div role="group" aria-labelledby="campaign-status-label" className="flex flex-wrap gap-2">
+              {ADMIN_CAMPAIGN_STATUS_VALUES.map((value) => {
+                const on = statuses.includes(value);
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={on}
+                    data-testid={`campaign-status-${value}`}
+                    onClick={() => toggleStatus(value)}
+                    className={
+                      on
+                        ? 'rounded-full border border-primary bg-primary/15 px-3 py-1 text-xs font-medium text-foreground'
+                        : 'rounded-full border border-border px-3 py-1 text-xs text-muted-foreground hover:border-primary/50 hover:text-foreground'
+                    }
+                  >
                     {formatAdminCampaignStatus(value)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                  </button>
+                );
+              })}
+              {statuses.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setStatuses([])}
+                  className="px-2 py-1 text-xs text-primary hover:underline"
+                >
+                  Clear
+                </button>
+              ) : null}
+            </div>
           </div>
         </CardContent>
       </Card>
