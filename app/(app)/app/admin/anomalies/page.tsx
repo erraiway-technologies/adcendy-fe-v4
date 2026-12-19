@@ -335,12 +335,12 @@ export default function AdminAnomaliesPage() {
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-semibold text-foreground">
             <Activity className="h-6 w-6" />
-            Anomalies
+            Run problems
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             What went wrong that no reviewer answer can put right: providers that
             failed or came back short, checks that stopped a document, runs whose
-            worker died. Reviewer questions live under Strategy Reviews.
+            worker died. Reviewer questions are in the Review inbox.
           </p>
         </div>
         <Button

@@ -45,8 +45,9 @@ test('every view of the mock overview adds up to its totals, per currency', asyn
 });
 
 test('the Revenue page is in the admin menu, admin-only, and downloads the register as CSV', () => {
-  const shell = readFileSync('shared/components/layout/AppShell.tsx', 'utf8');
-  assert.match(shell, /href: '\/admin\/revenue', label: 'Revenue', minimumRole: 'ADMIN'/);
+  // The menu lives in its own module since the staff menu was grouped (2026-12-19).
+  const menu = readFileSync('shared/components/layout/adminNavigation.ts', 'utf8');
+  assert.match(menu, /href: '\/admin\/revenue',\s+label: 'Revenue',[\s\S]*?roles: ADMIN/);
   const rbac = readFileSync('features/auth/rbac.ts', 'utf8');
   assert.match(rbac, /'\/admin\/revenue': 'ADMIN'/);
   assert.match(rbac, /'\/app\/admin\/revenue': 'ADMIN'/);

@@ -68,7 +68,7 @@ export default function AdminSystemSettingsPage() {
         <Link href="/app/admin">
           <Button variant="ghost" className="-ml-3 w-fit">
             <ChevronLeft className="mr-2 h-4 w-4" />
-            Back to Admin Ops
+            Back to dashboard
           </Button>
         </Link>
         <div className="space-y-1">

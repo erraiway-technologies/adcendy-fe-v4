@@ -15,34 +15,62 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ThemeToggle } from './ThemeToggle';
 import { clearAuth, getUser } from '@/features/auth/auth';
-import { hasRoleAtLeast } from '@/features/auth/rbac';
-import type { AuthUser, Role } from '@/features/auth/types';
+import type { AuthUser } from '@/features/auth/types';
 import { authRepository } from '@/shared/api/repositories';
 import { BrandLogo } from '@/shared/components/BrandLogo';
+import { cn } from '@/lib/utils';
+import { isStaffNavItemActive, staffHomeFor, staffNavFor, type StaffNavGroup } from './adminNavigation';
 
-interface NavItem {
-  href: string;
-  label: string;
-  minimumRole: Role;
-  visibleFor?: Role[];
+/**
+ * The staff menu, grouped (shared/components/layout/adminNavigation.ts). One
+ * renderer for the side panel and the phone sheet.
+ */
+function StaffNav({
+  groups,
+  pathname,
+  onNavigate,
+}: {
+  groups: readonly StaffNavGroup[];
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  return (
+    <nav aria-label="Staff portal" className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
+      {groups.map((group) => (
+        <div key={group.title ?? 'top'} className="space-y-1">
+          {group.title ? (
+            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              {group.title}
+            </p>
+          ) : null}
+          {group.items.map((item) => {
+            const active = isStaffNavItemActive(item, pathname);
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                title={item.hint}
+                onClick={onNavigate}
+                aria-current={active ? 'page' : undefined}
+                data-testid={`staff-nav-${item.href.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}`}
+                className={cn(
+                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors',
+                  active
+                    ? 'bg-primary/10 font-semibold text-foreground ring-1 ring-inset ring-primary/30'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                )}
+              >
+                <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-primary' : '')} />
+                <span className="truncate">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      ))}
+    </nav>
+  );
 }
-
-const allNavItems: NavItem[] = [
-  { href: '/app/reviewer/strategy-reviews', label: 'Reviewer Inbox', minimumRole: 'REVIEWER', visibleFor: ['REVIEWER', 'ADMIN'] },
-  { href: '/admin', label: 'Admin', minimumRole: 'ADMIN', visibleFor: ['ADMIN'] },
-  { href: '/admin/health', label: 'Campaign Health', minimumRole: 'ADMIN', visibleFor: ['ADMIN'] },
-  { href: '/admin/campaigns', label: 'Admin Campaigns', minimumRole: 'ADMIN', visibleFor: ['ADMIN'] },
-  { href: '/admin/reviewers', label: 'Reviewers', minimumRole: 'ADMIN', visibleFor: ['ADMIN'] },
-  { href: '/admin/jobs', label: 'Jobs', minimumRole: 'ADMIN', visibleFor: ['ADMIN'] },
-  { href: '/admin/ai', label: 'AI', minimumRole: 'ADMIN', visibleFor: ['ADMIN'] },
-  { href: '/admin/costs', label: 'Provider Cost', minimumRole: 'ADMIN', visibleFor: ['ADMIN'] },
-  { href: '/admin/settings', label: 'Settings', minimumRole: 'ADMIN', visibleFor: ['ADMIN'] },
-  { href: '/admin/meta-access', label: 'Meta access', minimumRole: 'ADMIN', visibleFor: ['ADMIN'] },
-  { href: '/admin/coupons', label: 'Coupons', minimumRole: 'ADMIN', visibleFor: ['ADMIN'] },
-  { href: '/admin/orders', label: 'Orders', minimumRole: 'ADMIN', visibleFor: ['ADMIN'] },
-  { href: '/admin/revenue', label: 'Revenue', minimumRole: 'ADMIN', visibleFor: ['ADMIN'] },
-  { href: '/admin/prospect-scans', label: 'Prospect scans', minimumRole: 'ADMIN', visibleFor: ['ADMIN'] },
-];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -66,23 +94,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const visibleNavItems = useMemo(() => {
-    if (!user) {
-      return [];
-    }
-
-    return allNavItems.filter((item) => {
-      if (!hasRoleAtLeast(user.role, item.minimumRole)) {
-        return false;
-      }
-
-      if (item.visibleFor && !item.visibleFor.includes(user.role)) {
-        return false;
-      }
-
-      return true;
-    });
-  }, [user]);
+  const navGroups = useMemo(() => staffNavFor(user?.role), [user]);
+  const homeHref = staffHomeFor(user?.role);
 
   const handleLogout = async () => {
     try {
@@ -104,32 +117,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
     clearAuth();
     router.push('/auth/login');
-  };
-
-  const normalizeAppPath = (value: string) => (value.startsWith('/app/') ? value.slice(4) : value);
-  const matchesSection = (currentPath: string, sectionPath: string) =>
-    currentPath === sectionPath || currentPath.startsWith(`${sectionPath}/`);
-
-  const isActive = (href: string) => {
-    const currentPath = normalizeAppPath(pathname);
-    const sectionPath = normalizeAppPath(href);
-
-    if (sectionPath === '/reviewer/strategy-reviews') {
-      return (
-        matchesSection(currentPath, '/reviewer/strategy-reviews') ||
-        matchesSection(currentPath, '/reviewer/section-reviews') ||
-        matchesSection(currentPath, '/reviewer/tasks') ||
-        matchesSection(currentPath, '/reviewer/runs') ||
-        matchesSection(currentPath, '/admin/runs') ||
-        /^\/admin\/campaigns\/[^/]+\/review(?:\/|$)/.test(currentPath)
-      );
-    }
-
-    if (sectionPath === '/admin') {
-      return currentPath === sectionPath;
-    }
-
-    return matchesSection(currentPath, sectionPath);
   };
 
   if (isClientShell) {
@@ -199,22 +186,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex h-screen bg-background">
       <aside className="hidden w-64 flex-col border-r border-border bg-card md:flex">
         <div className="flex items-center gap-2 border-b border-border px-6 py-4">
-          <BrandLogo height={44} />
+          <Link href={homeHref} aria-label="Go to the dashboard" className="inline-flex items-center">
+            <BrandLogo height={44} />
+          </Link>
         </div>
-        <nav className="flex-1 space-y-2 px-4 py-6">
-          {visibleNavItems.map((item) => (
-            <Link key={item.href} href={item.href}>
-              <Button variant={isActive(item.href) ? 'default' : 'ghost'} className="w-full justify-start">
-                {item.label}
-              </Button>
-            </Link>
-          ))}
-        </nav>
+        <StaffNav groups={navGroups} pathname={pathname} />
         <div className="space-y-3 border-t border-border px-4 py-4">
           <div className="flex items-start justify-between gap-2 px-2">
             <div className="text-xs text-muted-foreground">
               <p className="font-semibold">{user?.email}</p>
-              <p className="text-xs">{user?.role}</p>
+              <p className="text-xs">{user?.role === 'ADMIN' ? 'Administrator' : user?.role === 'REVIEWER' ? 'Reviewer' : user?.role}</p>
             </div>
             <ThemeToggle />
           </div>
@@ -242,7 +223,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex flex-1 flex-col">
         <header className="flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
           <div className="flex flex-1 items-center gap-2">
-            <BrandLogo height={40} />
+            <Link href={homeHref} aria-label="Go to the dashboard" className="inline-flex items-center">
+              <BrandLogo height={40} />
+            </Link>
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
@@ -254,21 +237,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </SheetTrigger>
               <SheetContent side="left" className="w-64 p-0">
                 <div className="flex items-center gap-2 border-b border-border px-6 py-4">
-                  <BrandLogo height={44} />
+                  <Link href={homeHref} aria-label="Go to the dashboard" onClick={() => setSidebarOpen(false)}>
+                    <BrandLogo height={44} />
+                  </Link>
                 </div>
-                <nav className="space-y-2 px-4 py-6">
-                  {visibleNavItems.map((item) => (
-                    <Link key={item.href} href={item.href} onClick={() => setSidebarOpen(false)}>
-                      <Button
-                        variant={isActive(item.href) ? 'default' : 'ghost'}
-                        className="w-full justify-start"
-                      >
-                        {item.label}
-                      </Button>
-                    </Link>
-                  ))}
-                </nav>
-                <div className="absolute bottom-0 left-0 right-0 space-y-3 border-t border-border px-4 py-4">
+                <div className="pb-40">
+                  <StaffNav groups={navGroups} pathname={pathname} onNavigate={() => setSidebarOpen(false)} />
+                </div>
+                <div className="absolute bottom-0 left-0 right-0 space-y-3 border-t border-border bg-background px-4 py-4">
                   <div className="px-2 text-xs text-muted-foreground">
                     <p className="font-semibold">{user?.email}</p>
                     <p className="text-xs">{user?.role}</p>
