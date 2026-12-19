@@ -5,11 +5,21 @@ import * as SelectPrimitive from '@radix-ui/react-select'
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
+import { forwardChosenSelectValue } from '@/lib/select-value'
 
+// V3-590: the primitive reports '' when a loaded value reaches its hidden
+// native select before the options do; that is never a choice.
 function Select({
+  onValueChange,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  return <SelectPrimitive.Root data-slot="select" {...props} />
+  return (
+    <SelectPrimitive.Root
+      data-slot="select"
+      onValueChange={forwardChosenSelectValue(onValueChange)}
+      {...props}
+    />
+  )
 }
 
 function SelectGroup({
