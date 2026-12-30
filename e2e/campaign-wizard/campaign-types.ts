@@ -133,6 +133,8 @@ export interface CampaignFixture {
       customerAcquisitionCost?: number;
       customersToDate?: number;
       customersFoundBy?: string;
+      /** V3-669: revenue over the last 12 months, a wizard option value. */
+      revenueTrend12Months?: 'risen' | 'flat' | 'fallen' | 'dont_know' | 'under_12_months';
       monthlyCapacity?: number | 'no_limit';
       subscriptionOffered?: boolean;
       subscriberMonths?: number;

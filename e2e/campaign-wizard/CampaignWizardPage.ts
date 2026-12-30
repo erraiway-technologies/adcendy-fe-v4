@@ -635,6 +635,10 @@ export class CampaignWizardPage {
       await this.fill('customersToDate', String(step.customersToDate));
     }
     await this.fill('customersFoundBy', step.customersFoundBy);
+    // V3-669: asked of every business past pre-launch.
+    if (step.revenueTrend12Months) {
+      await this.chooseSelect('revenueTrend12Months', step.revenueTrend12Months);
+    }
     if (step.monthlyCapacity !== undefined) {
       await this.fill('monthlyCapacity', step.monthlyCapacity === 'no_limit' ? 'no limit' : String(step.monthlyCapacity));
     }

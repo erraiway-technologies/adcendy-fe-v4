@@ -388,6 +388,8 @@ export const step3Schema = z.object({
     .optional()
     .or(z.literal('')),
   customersFoundBy: z.string().trim().max(200, 'Keep this under 200 characters').optional().or(z.literal('')),
+  // V3-669: revenue over the last 12 months; optional, options from the wizard config.
+  revenueTrend12Months: z.string().trim().max(40).optional().or(z.literal('')),
   // V3-352: how many more orders a month you can take on - a number, or "no limit".
   monthlyCapacity: z
     .string()

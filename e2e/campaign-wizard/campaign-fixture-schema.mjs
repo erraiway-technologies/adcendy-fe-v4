@@ -356,6 +356,8 @@ const step6Schema = z
     // Step 20 (V3-348): paying customers so far, and how most found the business.
     customersToDate: z.number().int().nonnegative().optional(),
     customersFoundBy: optionalTextMax(200),
+    // V3-669: revenue over the last 12 months; optional.
+    revenueTrend12Months: z.enum(['risen', 'flat', 'fallen', 'dont_know', 'under_12_months']).optional(),
     // V3-352: how many more orders a month the business could take on.
     monthlyCapacity: z.union([z.number().int().nonnegative(), z.literal('no_limit')]).optional(),
     subscriptionOffered: z.boolean().optional(),

@@ -39,7 +39,9 @@
         "Up to 9g of prebiotic fiber",
         "Classic flavours such as Vintage Cola and Root Beer"
       ],
-      "sensitiveCategoryFlags": [],
+      "sensitiveCategoryFlags": [
+        "wellness"
+      ],
       "priceRangeLow": 25,
       "priceRangeHigh": 45,
       "pricePosition": "premium",
@@ -183,6 +185,7 @@
       "paybackWindow": "withinSixMonths",
       "avgCustomerRetention": "mostly_repeat",
       "repeatPurchaseFrequency": "monthly",
+      "revenueTrend12Months": "risen",
       "customerAcquisitionCost": 30,
       "subscriptionOffered": true,
       "subscriberMonths": 5

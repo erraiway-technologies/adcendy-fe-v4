@@ -240,6 +240,7 @@ const EMPTY_STEP_3_VALUES: Step3FormData = {
   customersToDate: '',
   monthlyCapacity: '',
   customersFoundBy: '',
+  revenueTrend12Months: '',
   productCost: '',
   monthlyOrdersPerSubscriber: '',
   monthlyChurnRate: '',
@@ -2509,6 +2510,7 @@ export function CampaignWizardModal({
   const emailListSizeOptions = getStringFieldOptions(wizardOptions, 'emailListSize');
   const avgCustomerRetentionOptions = getStringFieldOptions(wizardOptions, 'avgCustomerRetention');
   const repeatPurchaseFrequencyOptions = getStringFieldOptions(wizardOptions, 'repeatPurchaseFrequency');
+  const revenueTrend12MonthsOptions = getStringFieldOptions(wizardOptions, 'revenueTrend12Months');
   const [buyingTriggerDraft, setBuyingTriggerDraft] = useState('');
   const [currentOfferDraft, setCurrentOfferDraft] = useState('');
   const watchedBuyingTriggers = step3Form.watch('buyingTriggers') ?? [];
@@ -3020,6 +3022,7 @@ export function CampaignWizardModal({
             ? 'no limit'
             : normalizeString(savedEconomicsData.monthlyCapacity as string | undefined),
       customersFoundBy: normalizeString(savedEconomicsData.customersFoundBy as string | undefined),
+      revenueTrend12Months: normalizeString(savedEconomicsData.revenueTrend12Months as string | undefined),
       productCost:
         typeof savedEconomicsData.productCost === 'number'
           ? String(savedEconomicsData.productCost)
@@ -3528,6 +3531,7 @@ export function CampaignWizardModal({
     customersToDate: normalizeNullableString(data.customersToDate),
     monthlyCapacity: normalizeNullableString(data.monthlyCapacity),
     customersFoundBy: normalizeNullableString(data.customersFoundBy),
+    revenueTrend12Months: data.revenueTrend12Months || null,
     productCost: normalizeNullableString(data.productCost),
     monthlyOrdersPerSubscriber: normalizeNullableString(data.monthlyOrdersPerSubscriber),
     monthlyChurnRate: normalizeNullableString(data.monthlyChurnRate),
@@ -6969,6 +6973,30 @@ export function CampaignWizardModal({
                       />
                       <FieldMeta error={step3Form.formState.errors.customersFoundBy?.message} />
                     </div>
+                    {effectivePreviewStep2?.lifecycleStage !== 'preLaunch' && revenueTrend12MonthsOptions.length > 0 ? (
+                    <div className="space-y-2">
+                      <FieldLabel label="How has your revenue changed over the last 12 months?" />
+                      <Controller
+                        name="revenueTrend12Months"
+                        control={step3Form.control}
+                        render={({ field }) => (
+                          <Select onValueChange={(value) => field.onChange(value === OPTIONAL_SELECT_VALUE ? '' : value)} value={field.value || ''}>
+                            <SelectTrigger data-testid={wizardFieldTestId('revenueTrend12Months')} className={wizardInputClassName}>
+                              <SelectValue placeholder="Select (optional)" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {revenueTrend12MonthsOptions.map((option) => (
+                                <SelectItem key={option.value} value={option.value}>
+                                  {option.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
+                      <FieldMeta error={step3Form.formState.errors.revenueTrend12Months?.message} />
+                    </div>
+                    ) : null}
                     <div className="space-y-2">
                       <FieldLabel label="How many more orders a month could you take on?" />
                       <Input
@@ -7284,6 +7312,7 @@ export function CampaignWizardModal({
                             value={effectivePreviewStep4?.customersToDate != null ? String(effectivePreviewStep4.customersToDate) : null}
                           />
                           <SummaryField label="How most of them found you" value={effectivePreviewStep4?.customersFoundBy} />
+                          <SummaryField label="Revenue, last 12 months" value={optionLabels.label('revenueTrend12Months', effectivePreviewStep4?.revenueTrend12Months)} />
                           <SummaryField label="Product cost" value={effectivePreviewStep4?.productCost} />
                           <SummaryField label="Orders per subscriber" value={effectivePreviewStep4?.monthlyOrdersPerSubscriber} />
                           <SummaryField label="Monthly churn rate" value={effectivePreviewStep4?.monthlyChurnRate} />

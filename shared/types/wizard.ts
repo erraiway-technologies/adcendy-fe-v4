@@ -874,6 +874,8 @@ export interface WizardPreviewStep4 {
   /** V3-352: how many more customers or orders a month the business can serve. */
   monthlyCapacity?: number | 'no_limit' | string | null;
   customersFoundBy?: string | null;
+  /** V3-669: revenue over the last 12 months, from the wizard's options. */
+  revenueTrend12Months?: string | null;
   productCost?: string | null;
   monthlyOrdersPerSubscriber?: string | null;
   monthlyChurnRate?: string | null;

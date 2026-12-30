@@ -696,6 +696,7 @@ function buildLegacyStepDataFromState(
       customersToDate: normalizeWholeNumber(step6.customersToDate),
       monthlyCapacity: normalizeMonthlyCapacity(step6.monthlyCapacity),
       customersFoundBy: normalizeNullableString(step6.customersFoundBy),
+      revenueTrend12Months: normalizeNullableString(step6.revenueTrend12Months),
       productCost: normalizeNullableString(step6.productCost),
       monthlyOrdersPerSubscriber: normalizeNullableString(step6.monthlyOrdersPerSubscriber),
       monthlyChurnRate: normalizeNullableString(step6.monthlyChurnRate),
@@ -757,6 +758,7 @@ function buildPreviewStep4FromState(state: WizardStateResponseV2) {
     customersToDate: normalizeWholeNumber(step6.customersToDate),
     monthlyCapacity: normalizeMonthlyCapacity(step6.monthlyCapacity),
     customersFoundBy: normalizeNullableString(step6.customersFoundBy),
+    revenueTrend12Months: normalizeNullableString(step6.revenueTrend12Months),
     productCost: normalizeNullableString(step6.productCost),
     monthlyOrdersPerSubscriber: normalizeNullableString(step6.monthlyOrdersPerSubscriber),
     monthlyChurnRate: normalizeNullableString(step6.monthlyChurnRate),
@@ -1060,6 +1062,7 @@ function buildStep6Payload(data: Record<string, unknown>) {
   const customersToDate = normalizeWholeNumber(data.customersToDate);
   const monthlyCapacity = normalizeMonthlyCapacity(data.monthlyCapacity);
   const customersFoundBy = normalizeNullableString(data.customersFoundBy);
+  const revenueTrend12Months = normalizeNullableString(data.revenueTrend12Months);
   const productCost = normalizeNullableString(data.productCost);
   const monthlyOrdersPerSubscriber = normalizeNumericString(data.monthlyOrdersPerSubscriber);
   const monthlyChurnRate = normalizeNumericString(data.monthlyChurnRate);
@@ -1082,6 +1085,7 @@ function buildStep6Payload(data: Record<string, unknown>) {
     customersToDate,
     monthlyCapacity,
     customersFoundBy,
+    revenueTrend12Months,
     productCost,
     monthlyOrdersPerSubscriber,
     monthlyChurnRate,

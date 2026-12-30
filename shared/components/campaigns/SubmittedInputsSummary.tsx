@@ -203,6 +203,7 @@ function buildSubmittedInputSections(
                 : null,
         },
         { label: 'How Most Found You', value: step4?.customersFoundBy },
+        { label: 'Revenue, Last 12 Months', value: labels.label('revenueTrend12Months', step4?.revenueTrend12Months) },
         { label: 'Product Cost', value: normalizeStringOrList(step4?.productCost) },
         { label: 'Retention Pattern', value: labels.label('avgCustomerRetention', step4?.avgCustomerRetention) },
         { label: 'Repeat Purchase Frequency', value: labels.label('repeatPurchaseFrequency', step4?.repeatPurchaseFrequency) },
