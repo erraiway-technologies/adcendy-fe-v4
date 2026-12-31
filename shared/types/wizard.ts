@@ -981,7 +981,8 @@ export interface WizardStepDefinitionV2 {
 
 /** A market's own lists (v3 V3-43): a curated market's, or the global ones. */
 export interface WizardMarketListV2 {
-  salesChannels: { value: string; label: string }[];
+  /** V3-672: each channel's kind (website, marketplace, messaging, ...). */
+  salesChannels: { value: string; label: string; category?: string }[];
   socialPlatforms: { value: string; label: string; businessOnly?: boolean }[];
   presenceLinkTypes: { value: string; label: string }[];
   peakSeasons: { value: string; label: string }[];

@@ -61,6 +61,7 @@ import { SearchableSelect } from '@/shared/components/campaigns/SearchableSelect
 import { AiProcessingNotice } from '@/shared/legal/AiProcessingNotice';
 import { usePublicLegalDocuments } from '@/shared/legal/useLegalCatalogue';
 import { ChipToggleGroup, OptionSelect } from '@/shared/components/campaigns/WizardChoiceFields';
+import { routeQuestionAsks, routeQuestionsFor } from '@/shared/components/campaigns/routeQuestions';
 import { ApiError } from '@/shared/api/errors';
 import { queryKeys } from '@/shared/api/queryKeys';
 import { campaignsRepository, legalRepository, wizardRepository } from '@/shared/api/repositories';
@@ -185,6 +186,9 @@ const EMPTY_STEP_2_VALUES: Step2FormData = {
   salesChannels: [],
   primaryConversionPath: '',
   contactMethods: [],
+  websiteTakesOrders: '',
+  chatClose: '',
+  planChannels: [],
   socialHandles: [],
   digitalPresenceLinks: [],
 };
@@ -267,6 +271,7 @@ const EMPTY_STEP_3_VALUES: Step3FormData = {
   whatsappListConsent: '',
   customerAcquisitionCost: '',
   subscriptionOffered: '',
+  subscriptionMode: '',
   subscriberMonths: '',
 };
 
@@ -2558,6 +2563,18 @@ export function CampaignWizardModal({
   // appointment). The events, record step and page close follow it.
   const asksHowCustomersDoIt = CONTACT_METHOD_PATHS.has(watchedConversionPath ?? '');
   const contactMethodOptions = getStringFieldOptions(wizardOptions, 'contactMethods');
+  // V3-672: the route questions the listed channels raise.
+  const routeAsks = routeQuestionAsks(watchedSalesChannels, salesChannelOptions);
+  const websiteTakesOrdersOptions = getStringFieldOptions(wizardOptions, 'websiteTakesOrders');
+  const chatCloseOptions = getStringFieldOptions(wizardOptions, 'chatClose');
+  const subscriptionModeOptions = getStringFieldOptions(wizardOptions, 'subscriptionMode');
+  const planChannelOptions = routeAsks.listed.map((channel) => ({
+    value: channel,
+    label:
+      watchedSalesChannels.find((row) => row.channel === channel && row.customName?.trim())?.customName?.trim() ??
+      salesChannelOptions.find((option) => option.value === channel)?.label ??
+      channel,
+  }));
   // What this client is asked follows its shape (v3 P2): business-buyer
   // questions unless it sells only to consumers, lead-generation questions on
   // the paths that end in a conversation, purchase questions on the rest.
@@ -2832,6 +2849,9 @@ export function CampaignWizardModal({
       ) as Step2FormData['salesChannels'],
       primaryConversionPath: normalizedPrimaryConversionPath,
       contactMethods: normalizeListItems(savedChannelsData.contactMethods as string[] | undefined),
+      websiteTakesOrders: normalizeString(savedChannelsData.websiteTakesOrders as string | undefined),
+      chatClose: normalizeString(savedChannelsData.chatClose as string | undefined),
+      planChannels: normalizeListItems(savedChannelsData.planChannels as string[] | undefined),
       socialHandles: nextSocialHandles as Step2FormData['socialHandles'],
       digitalPresenceLinks: nextDigitalPresenceLinks as Step2FormData['digitalPresenceLinks'],
     });
@@ -3058,6 +3078,7 @@ export function CampaignWizardModal({
           : savedEconomicsData.subscriptionOffered === false
             ? 'no'
             : '',
+      subscriptionMode: normalizeString(savedEconomicsData.subscriptionMode as string | undefined),
       subscriberMonths:
         typeof savedEconomicsData.subscriberMonths === 'number' ? String(savedEconomicsData.subscriberMonths) : '',
     };
@@ -3417,6 +3438,12 @@ export function CampaignWizardModal({
       )
         ? normalizeListItems(step2Values.contactMethods)
         : [],
+    // V3-672: each route answer only where its question was asked.
+    ...routeQuestionsFor(step2Values.salesChannels, salesChannelOptions, {
+      websiteTakesOrders: step2Values.websiteTakesOrders,
+      chatClose: step2Values.chatClose,
+      planChannels: step2Values.planChannels,
+    }),
     socialHandles: step2Values.socialHandles
       .map((item) => ({
         platform: item.platform,
@@ -3541,6 +3568,7 @@ export function CampaignWizardModal({
     // v3 P6: today's cost to win a customer, and how long subscribers stay.
     customerAcquisitionCost: toMoneyAnswer(data.customerAcquisitionCost, campaignCurrency),
     subscriptionOffered: data.subscriptionOffered === 'yes' ? true : data.subscriptionOffered === 'no' ? false : undefined,
+    subscriptionMode: data.subscriptionOffered === 'yes' ? data.subscriptionMode || null : null,
     subscriberMonths:
       data.subscriptionOffered === 'yes' && /^\d+$/.test(data.subscriberMonths ?? '')
         ? Number(data.subscriberMonths)
@@ -5410,6 +5438,30 @@ export function CampaignWizardModal({
                     setErrorMessage('Choose how customers do it.');
                     return;
                   }
+                  // V3-672: the route questions the listed channels raise.
+                  const asked = routeQuestionAsks(step2Form.getValues('salesChannels'), salesChannelOptions);
+                  const routeAnswers = routeQuestionsFor(step2Form.getValues('salesChannels'), salesChannelOptions, {
+                    websiteTakesOrders: step2Form.getValues('websiteTakesOrders'),
+                    chatClose: step2Form.getValues('chatClose'),
+                    planChannels: step2Form.getValues('planChannels'),
+                  });
+                  const missingRouteAnswers: Array<['websiteTakesOrders' | 'chatClose' | 'planChannels', string]> = [];
+                  if (asked.websiteTakesOrders && !routeAnswers.websiteTakesOrders) {
+                    missingRouteAnswers.push(['websiteTakesOrders', 'Say whether your website takes orders.']);
+                  }
+                  if (asked.chatClose && !routeAnswers.chatClose) {
+                    missingRouteAnswers.push(['chatClose', 'Say whether buyers finish ordering or paying in chat.']);
+                  }
+                  if (asked.planChannels && (routeAnswers.planChannels ?? []).length === 0) {
+                    missingRouteAnswers.push(['planChannels', 'Pick the channels this plan should cover.']);
+                  }
+                  if (missingRouteAnswers.length > 0) {
+                    for (const [field, message] of missingRouteAnswers) {
+                      step2Form.setError(field, { type: 'manual', message });
+                    }
+                    setErrorMessage(missingRouteAnswers[0][1]);
+                    return;
+                  }
                   setErrorMessage(null);
                   setSuccessMessage(null);
                   try {
@@ -5428,7 +5480,11 @@ export function CampaignWizardModal({
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-3">
-                      <FieldLabel label="Ranked sales channels" required />
+                      <FieldLabel
+                        label="Ranked sales channels"
+                        required
+                        helper="Rank 1 brings the most sales. Add each channel's share of sales if you know it."
+                      />
                       <Button
                         data-testid="campaign-wizard-add-salesChannel"
                         type="button"
@@ -5595,6 +5651,88 @@ export function CampaignWizardModal({
                         )}
                       />
                       <FieldMeta error={step2Form.formState.errors.contactMethods?.message} />
+                    </div>
+                  ) : null}
+
+                  {routeAsks.websiteTakesOrders ? (
+                    <div className="space-y-2">
+                      <FieldLabel
+                        label="Does your website take orders?"
+                        required
+                        helper="Can customers order and pay on it, or does it only give information?"
+                      />
+                      <Controller
+                        name="websiteTakesOrders"
+                        control={step2Form.control}
+                        render={({ field }) => (
+                          <OptionSelect
+                            testId={wizardFieldTestId('websiteTakesOrders')}
+                            className={wizardInputClassName}
+                            placeholder="Select"
+                            options={websiteTakesOrdersOptions}
+                            value={field.value}
+                            onChange={(value) => {
+                              field.onChange(value);
+                              step2Form.clearErrors('websiteTakesOrders');
+                            }}
+                          />
+                        )}
+                      />
+                      <FieldMeta error={step2Form.formState.errors.websiteTakesOrders?.message} />
+                    </div>
+                  ) : null}
+
+                  {routeAsks.chatClose ? (
+                    <div className="space-y-2">
+                      <FieldLabel
+                        label="Do buyers finish ordering or paying in chat?"
+                        required
+                        helper="On WhatsApp or Instagram messages, instead of checking out on your site. A number only for questions is a no."
+                      />
+                      <Controller
+                        name="chatClose"
+                        control={step2Form.control}
+                        render={({ field }) => (
+                          <OptionSelect
+                            testId={wizardFieldTestId('chatClose')}
+                            className={wizardInputClassName}
+                            placeholder="Select"
+                            options={chatCloseOptions}
+                            value={field.value}
+                            onChange={(value) => {
+                              field.onChange(value);
+                              step2Form.clearErrors('chatClose');
+                            }}
+                          />
+                        )}
+                      />
+                      <FieldMeta error={step2Form.formState.errors.chatClose?.message} />
+                    </div>
+                  ) : null}
+
+                  {routeAsks.planChannels ? (
+                    <div className="space-y-2">
+                      <FieldLabel
+                        label="Which channels should this plan cover?"
+                        required
+                        helper="Pick the ones you want us to plan. The others are named in the plan as outside it."
+                      />
+                      <Controller
+                        name="planChannels"
+                        control={step2Form.control}
+                        render={({ field }) => (
+                          <ChipToggleGroup
+                            testId={wizardFieldTestId('planChannels')}
+                            options={planChannelOptions}
+                            value={(field.value ?? []).filter((channel) => routeAsks.listed.includes(channel))}
+                            onChange={(value) => {
+                              field.onChange(value);
+                              step2Form.clearErrors('planChannels');
+                            }}
+                          />
+                        )}
+                      />
+                      <FieldMeta error={step2Form.formState.errors.planChannels?.message} />
                     </div>
                   ) : null}
 
@@ -7080,6 +7218,28 @@ export function CampaignWizardModal({
                         {...step3Form.register('subscriberMonths')}
                       />
                       <FieldMeta error={step3Form.formState.errors.subscriberMonths?.message} />
+                    </div>
+                    ) : null}
+                    {watchedSubscriptionOffered === 'yes' ? (
+                    <div className="space-y-2">
+                      <FieldLabel
+                        label="Is the subscription your main way of selling?"
+                        helper="Or an add-on, like subscribe-and-save beside one-off orders."
+                      />
+                      <Controller
+                        name="subscriptionMode"
+                        control={step3Form.control}
+                        render={({ field }) => (
+                          <OptionSelect
+                            testId={wizardFieldTestId('subscriptionMode')}
+                            className={wizardInputClassName}
+                            placeholder="Select"
+                            options={subscriptionModeOptions}
+                            value={field.value}
+                            onChange={field.onChange}
+                          />
+                        )}
+                      />
                     </div>
                     ) : null}
                     <div className="space-y-2">

@@ -210,6 +210,12 @@ export const step2Schema = z.object({
   primaryConversionPath: z.string().trim().max(120, 'Keep this under 120 characters').optional().or(z.literal('')),
   // Asked where the path leaves it open (get in touch, book an appointment): how customers do it.
   contactMethods: z.array(z.string()).default([]),
+  // V3-672: asked where the listed channels raise them - whether the website
+  // takes orders, whether buyers finish ordering in chat, and which listed
+  // channels the plan covers. Required by the step 4 submit handler.
+  websiteTakesOrders: z.string().trim().max(40).optional().or(z.literal('')),
+  chatClose: z.string().trim().max(40).optional().or(z.literal('')),
+  planChannels: z.array(z.string()).default([]),
   socialHandles: z.array(socialHandleSchema).default([]),
   digitalPresenceLinks: z.array(digitalPresenceLinkSchema).default([]),
 }).superRefine((value, ctx) => {
@@ -318,6 +324,8 @@ export const step3Schema = z.object({
   whatsappListConsent: z.string().trim().max(40).optional().or(z.literal('')),
   customerAcquisitionCost: amountTextSchema,
   subscriptionOffered: z.enum(['yes', 'no']).optional().or(z.literal('')),
+  // V3-672: whether an offered subscription is the main model or an add-on.
+  subscriptionMode: z.string().trim().max(40).optional().or(z.literal('')),
   subscriberMonths: z
     .string()
     .trim()
