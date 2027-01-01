@@ -343,7 +343,6 @@ export class CampaignWizardPage {
     await this.fill('businessName', step.businessName);
     await this.chooseSearchable('industryCategory', step.industryCategory);
     await this.chooseSelect('sellsTo', step.sellsTo);
-    await this.chooseSelect('sellsVia', step.sellsVia);
     await this.chooseSelect('offerType', step.offerType);
     await this.chooseSelect('audienceModel', step.audienceModel);
     await this.chooseSelect('lifecycleStage', step.lifecycleStage);
@@ -402,6 +401,10 @@ export class CampaignWizardPage {
       if (step.genderSkew) {
         await this.chooseSelect('genderSkew', step.genderSkew);
       }
+      // V3-686: asked only while under 18 is listed without the children category.
+      if (step.childrenAudience === 'yes') {
+        await this.page.getByTestId('wizard-children-audience-yes').click();
+      }
     }
     await this.addTags('buyingTriggers', step.buyingTriggers);
     await this.saveStep(3, 'Continue');
@@ -430,6 +433,21 @@ export class CampaignWizardPage {
     await this.chooseSelect('primaryConversionPath', step.primaryConversionPath);
     for (const way of step.contactMethods ?? []) {
       await this.chooseCard('contactMethods', way);
+    }
+    // V3-672: the route questions, where the listed channels raise them.
+    if (step.websiteTakesOrders) {
+      await this.chooseSelect('websiteTakesOrders', step.websiteTakesOrders);
+    }
+    if (step.chatClose) {
+      await this.chooseSelect('chatClose', step.chatClose);
+    }
+    for (const channel of step.planChannels ?? []) {
+      await this.chooseCard('planChannels', channel);
+    }
+    // V3-687: how the business sells, asked only when the channels do not settle it.
+    const sellsVia = this.fixture.wizard.step2.sellsVia;
+    if (sellsVia && (await this.page.getByTestId('campaign-wizard-sellsVia').isVisible())) {
+      await this.chooseSelect('sellsVia', sellsVia);
     }
 
     for (let index = 0; index < (step.socialHandles ?? []).length; index += 1) {
@@ -646,6 +664,9 @@ export class CampaignWizardPage {
       await this.chooseSelect('subscriptionOffered', step.subscriptionOffered ? 'yes' : 'no');
       if (step.subscriptionOffered && step.subscriberMonths !== undefined) {
         await this.fill('subscriberMonths', String(step.subscriberMonths));
+      }
+      if (step.subscriptionOffered && step.subscriptionMode) {
+        await this.chooseSelect('subscriptionMode', step.subscriptionMode);
       }
     }
     await this.saveStep(6, 'Review');
@@ -874,6 +895,8 @@ export class CampaignWizardPage {
     await this.setReviewCheckbox('wizard-confirm-focus', step.confirmFocus);
     await this.setReviewCheckbox('wizard-confirm-business', step.confirmBusiness);
     await this.setReviewCheckbox('wizard-confirm-audience', step.confirmAudience);
+    // V3-676: step 4 has its own section on Review; it follows the business confirmation.
+    await this.setReviewCheckbox('wizard-confirm-channels', step.confirmBusiness);
     await this.setReviewCheckbox('wizard-confirm-goals', step.confirmGoals);
     await this.setReviewCheckbox('wizard-confirm-economics', step.confirmEconomics);
     await this.setReviewCheckbox('wizard-ready-to-generate', step.readyToGenerate);

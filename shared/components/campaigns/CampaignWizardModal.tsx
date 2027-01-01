@@ -62,6 +62,13 @@ import { AiProcessingNotice } from '@/shared/legal/AiProcessingNotice';
 import { usePublicLegalDocuments } from '@/shared/legal/useLegalCatalogue';
 import { ChipToggleGroup, OptionSelect } from '@/shared/components/campaigns/WizardChoiceFields';
 import { routeQuestionAsks, routeQuestionsFor } from '@/shared/components/campaigns/routeQuestions';
+import {
+  childrenAudienceUnflagged,
+  listExists,
+  questionGroupsForPath,
+  sellsViaSettled,
+  UNSPLIT_RETAIL_CHANNEL,
+} from '@/shared/components/campaigns/intakeRules';
 import { ApiError } from '@/shared/api/errors';
 import { queryKeys } from '@/shared/api/queryKeys';
 import { campaignsRepository, legalRepository, wizardRepository } from '@/shared/api/repositories';
@@ -107,7 +114,6 @@ import {
   type WizardFieldOptionV2,
   type WizardOptionLabels,
   type WizardOptionsResponseV2,
-  type WizardDerivedMetrics,
   CLOSE_RATE_BAND_OPTIONS,
   GROSS_MARGIN_BAND_OPTIONS,
   MONTHLY_MARKETING_SPEND_VALUES,
@@ -258,6 +264,7 @@ const EMPTY_STEP_3_VALUES: Step3FormData = {
   knownCompetitors: [],
   additionalContext: '',
   ageRanges: [],
+  childrenAudience: '',
   genderSkew: '',
   buyingTriggers: [],
   peakSeasons: [],
@@ -1810,7 +1817,10 @@ function formatRankedSalesChannels(
       const name =
         item.channel === 'other'
           ? item.customName || 'Other'
-          : optionLabels.label('salesChannels', item.channel, market);
+          : item.channel === UNSPLIT_RETAIL_CHANNEL
+            ? // V3-674: no market offers it now, so it has no served label.
+              'Retail store (type not stated)'
+            : optionLabels.label('salesChannels', item.channel, market);
       const share = optionLabels.label('salesShare', item.salesShare);
       return `${item.rank}. ${name}${share ? ` (${share} of sales)` : ''}`;
     })
@@ -1921,36 +1931,27 @@ function getSourceUrlLabel(sourceType?: string) {
   return 'Website / landing page URL';
 }
 
-function pickDerivedValue(
-  derived: WizardDerivedMetrics | null | undefined,
-  keys: string[],
-) {
-  if (!derived) {
-    return null;
-  }
+/** V3-677: the Review section an issue's "Edit" link reopens, by step. */
+const REVIEW_SECTION_BY_STEP = {
+  1: 'focus',
+  2: 'business',
+  3: 'audience',
+  4: 'channels',
+  5: 'goals',
+  6: 'economics',
+} as const;
 
-  for (const key of keys) {
-    const value = derived[key];
-    if (value !== undefined && value !== null && `${value}`.trim().length > 0) {
-      return value;
-    }
-  }
-
-  return null;
-}
-
-function formatDerivedEstimate(value: unknown) {
-  if (typeof value === 'number') {
-    return `INR ${new Intl.NumberFormat('en-IN', {
-      maximumFractionDigits: 2,
-    }).format(value)}`;
-  }
-
-  if (typeof value === 'string') {
-    return value;
-  }
-
-  return null;
+/** V3-676: a "What this plan covers" line, its bold label kept. */
+function renderPlanScopeLine(line: string) {
+  const text = line.replace(/^-\s*/, '');
+  const match = /^\*\*(.+?)\*\*\s*(.*)$/.exec(text);
+  return match ? (
+    <>
+      <strong>{match[1]}</strong> {match[2]}
+    </>
+  ) : (
+    text
+  );
 }
 
 function getSalesChannelsErrorMessage(error: unknown) {
@@ -2034,6 +2035,8 @@ export function CampaignWizardModal({
   const [confirmAudience, setConfirmAudience] = useState(false);
   const [confirmGoals, setConfirmGoals] = useState(false);
   const [confirmEconomics, setConfirmEconomics] = useState(false);
+  // V3-676: step 4 has its own section and confirmation on Review.
+  const [confirmChannels, setConfirmChannels] = useState(false);
   const [readyToGenerate, setReadyToGenerate] = useState(false);
   const [wizardConsentState, setWizardConsentState] = useState<ConsentToggleState>(DEFAULT_WIZARD_CONSENT_STATE);
   const [isSyncingConsent, setIsSyncingConsent] = useState(false);
@@ -2090,6 +2093,7 @@ export function CampaignWizardModal({
     setConfirmAudience(false);
     setConfirmGoals(false);
     setConfirmEconomics(false);
+    setConfirmChannels(false);
     setReadyToGenerate(false);
     const resetConsentState = { ...DEFAULT_WIZARD_CONSENT_STATE };
     setWizardConsentState(resetConsentState);
@@ -2159,6 +2163,18 @@ export function CampaignWizardModal({
     queryKey: activeCampaignId ? queryKeys.wizard.state(activeCampaignId) : ['wizard', 'state-idle'],
     queryFn: () => wizardRepository.getWizardState(activeCampaignId as string),
     enabled: Boolean(activeCampaignId),
+    refetchOnWindowFocus: false,
+  });
+
+  // V3-676 / V3-677: the commit's own checks, read-only, asked again whenever
+  // Review opens after an edit (the state version is in the key).
+  const { data: reviewCheck } = useQuery({
+    queryKey: activeCampaignId
+      ? ['wizard', 'review-check', activeCampaignId, wizardState?.version ?? 0]
+      : ['wizard', 'review-check-idle'],
+    queryFn: () => wizardRepository.getReviewCheck(activeCampaignId as string),
+    enabled: Boolean(activeCampaignId) && step === 7,
+    refetchOnMount: 'always',
     refetchOnWindowFocus: false,
   });
 
@@ -2521,6 +2537,9 @@ export function CampaignWizardModal({
   const watchedBuyingTriggers = step3Form.watch('buyingTriggers') ?? [];
   const watchedCurrentOffers = step3Form.watch('currentOffers') ?? [];
   const watchedSubscriptionOffered = step3Form.watch('subscriptionOffered');
+  // V3-686: under-18 buyers with no children category on step 2 - asked here.
+  const watchedChildrenAudience = step3Form.watch('childrenAudience');
+  const asksChildrenAudience = childrenAudienceUnflagged(step3Form.watch('ageRanges'), watchedSensitiveCategoryFlags);
   // V3-52: the shares need not add up to 100%; a total whose bands' lower
   // ends already pass it gets a word, never a block.
   const shareLowerEnd: Record<string, number> = { under_10: 0, '10_30': 10, '30_60': 30, over_60: 60 };
@@ -2565,6 +2584,22 @@ export function CampaignWizardModal({
   const contactMethodOptions = getStringFieldOptions(wizardOptions, 'contactMethods');
   // V3-672: the route questions the listed channels raise.
   const routeAsks = routeQuestionAsks(watchedSalesChannels, salesChannelOptions);
+  // V3-687: how the business mainly sells, asked only when its ranked
+  // channels do not settle it (a channel of unknown kind, or none that sells).
+  const watchedWebsiteTakesOrders = step2Form.watch('websiteTakesOrders');
+  const asksSellsVia =
+    watchedSalesChannels.length > 0 &&
+    !sellsViaSettled({
+      channels: watchedSalesChannels.map((row) => row.channel),
+      categoryOf: (channel) => salesChannelOptions.find((option) => option.value === channel)?.category,
+      routeKinds: wizardOptions?.salesChannelRouteKinds,
+      websiteTakesOrders: watchedWebsiteTakesOrders,
+    });
+  // V3-674: a row saved as "Retail store" before it was split.
+  const unsplitRetailChoices = (['own_shop', 'wholesale'] as const).map((value) => ({
+    value,
+    label: salesChannelOptions.find((option) => option.value === value)?.label ?? value.replace(/_/g, ' '),
+  }));
   const websiteTakesOrdersOptions = getStringFieldOptions(wizardOptions, 'websiteTakesOrders');
   const chatCloseOptions = getStringFieldOptions(wizardOptions, 'chatClose');
   const subscriptionModeOptions = getStringFieldOptions(wizardOptions, 'subscriptionMode');
@@ -2591,13 +2626,21 @@ export function CampaignWizardModal({
       const entry = consentRules[String(market).toUpperCase()];
       return !entry || entry[list] === 'required';
     });
-  const asksEmailConsent = asksConsentFor('email');
-  const asksSmsConsent = asksConsentFor('sms');
-  const asksWhatsappConsent = asksConsentFor('whatsapp');
+  // V3-680: and only for a list that exists - a size given that is not
+  // "none" ("Don't know" keeps the question); the backend reads the same rule.
+  const noListSizes = wizardOptions?.listConsentNoListSizes;
+  const asksEmailConsent = asksConsentFor('email') && listExists(step3Form.watch('emailListSize'), noListSizes);
+  const asksSmsConsent = asksConsentFor('sms') && listExists(step3Form.watch('smsListSize'), noListSizes);
+  const asksWhatsappConsent =
+    asksConsentFor('whatsapp') && listExists(step3Form.watch('whatsappListSize'), noListSizes);
   const asksListConsent = asksEmailConsent || asksSmsConsent || asksWhatsappConsent;
   const isLeadGenerationPath = LEAD_GENERATION_PATHS.has(watchedConversionPath ?? '');
-  const asksLeadGenerationQuestions = !watchedConversionPath || isLeadGenerationPath;
-  const asksPurchaseQuestions = !watchedConversionPath || !isLeadGenerationPath;
+  // V3-685: the money questions each path asks, from how its sale closes - one
+  // table the backend serves (before a path is chosen, every set shows).
+  const questionGroups = questionGroupsForPath(watchedConversionPath, wizardOptions?.conversionPathQuestionGroups);
+  const asksLeadGenerationQuestions = questionGroups.includes('lead');
+  const asksBookingQuestions = Boolean(watchedConversionPath) && questionGroups.includes('booking');
+  const asksPurchaseQuestions = questionGroups.includes('purchase') || asksBookingQuestions;
   const audienceSegmentsRequired = isAudienceSegmentsRequired(watchedAudienceModel);
   const buyerRolesRequired = isBuyerRolesRequired({
     businessModel: watchedBusinessModel,
@@ -2786,7 +2829,10 @@ export function CampaignWizardModal({
         undefined,
       // The backend hands an older draft's model back as the shape it implies.
       sellsTo: normalizeStringOptionValue(savedData.sellsTo, sellsToOptions),
-      sellsVia: normalizeStringOptionValue(savedData.sellsVia, sellsViaOptions),
+      // V3-687: an older draft's step 2 answer, else the one step 4 asked.
+      sellsVia:
+        normalizeStringOptionValue(savedData.sellsVia, sellsViaOptions) ||
+        normalizeStringOptionValue(savedChannelsData.sellsVia as string | undefined, sellsViaOptions),
       offerType: normalizeStringOptionValue(savedData.offerType, offerTypeOptions),
       audienceModel: normalizedAudienceModel,
       lifecycleStage: normalizedLifecycleStage,
@@ -3060,6 +3106,7 @@ export function CampaignWizardModal({
       additionalContext: normalizeString(savedGoalsData.additionalContext as string | undefined),
       // v3 P6.
       ageRanges: normalizeListItems(savedAudienceData.ageRanges as string[] | undefined),
+      childrenAudience: savedAudienceData.childrenAudience === 'yes' ? 'yes' : '',
       genderSkew: normalizeString(savedAudienceData.genderSkew as string | undefined),
       buyingTriggers: normalizeListItems(savedAudienceData.buyingTriggers as string[] | undefined),
       peakSeasons: normalizeListItems(savedGoalsData.peakSeasons as string[] | undefined),
@@ -3364,7 +3411,8 @@ export function CampaignWizardModal({
           businessType: normalizeNullableString(data.businessType) ?? normalizeNullableString(data.industryCategory),
           // v3: the shape; the backend derives the business model.
           sellsTo: data.sellsTo,
-          sellsVia: data.sellsVia,
+          // V3-687: no longer asked on this step; an older draft's answer is kept.
+          sellsVia: normalizeNullableString(data.sellsVia) ?? undefined,
           offerType: data.offerType,
           audienceModel: data.audienceModel,
           lifecycleStage: data.lifecycleStage,
@@ -3424,12 +3472,21 @@ export function CampaignWizardModal({
     buyerRoles: normalizeListItems(data.buyerRoles),
     // v3 P6: age and who buys more only where they were asked.
     ageRanges: asksConsumerQuestions ? normalizeListItems(data.ageRanges) : [],
+    // V3-686: only while the question is asked (under 18 listed, no children category).
+    childrenAudience:
+      asksConsumerQuestions &&
+      data.childrenAudience === 'yes' &&
+      childrenAudienceUnflagged(data.ageRanges, step2Form.getValues('sensitiveCategoryFlags'))
+        ? 'yes'
+        : undefined,
     genderSkew: asksConsumerQuestions ? normalizeNullableString(data.genderSkew) : null,
     buyingTriggers: normalizeListItems(data.buyingTriggers),
   });
 
   const buildChannelsStepPayload = (step2Values: Step2FormData, step3Values: Step3FormData) => ({
     salesChannels: normalizeSalesChannels(step2Values.salesChannels),
+    // V3-687: asked only when the channels do not settle how the business sells.
+    sellsVia: asksSellsVia ? normalizeNullableString(step2Values.sellsVia) ?? undefined : undefined,
     primaryConversionPath:
       normalizePrimaryConversionPath(step2Values.primaryConversionPath, primaryConversionPathOptions) || undefined,
     contactMethods:
@@ -3796,6 +3853,7 @@ export function CampaignWizardModal({
         setConfirmAudience(false);
         setConfirmGoals(false);
         setConfirmEconomics(false);
+        setConfirmChannels(false);
         setReadyToGenerate(false);
         setShowCommitConfirmDialog(false);
         setShowConflictDialog(true);
@@ -3888,8 +3946,11 @@ export function CampaignWizardModal({
     confirmAudience &&
     confirmGoals &&
     confirmEconomics &&
+    confirmChannels &&
     readyToGenerate &&
-    requiredConsentsAccepted;
+    requiredConsentsAccepted &&
+    // V3-677: an answer the commit would refuse is fixed first.
+    !(reviewCheck?.issues ?? []).some((issue) => issue.severity === 'error');
 
   const firstIncompleteSection = !classificationComplete
     ? 1
@@ -3919,9 +3980,11 @@ export function CampaignWizardModal({
 
   const openPreviewSectionEditor = (
     targetStep: 1 | 2 | 3 | 4 | 5 | 6,
-    section: 'focus' | 'business' | 'audience' | 'goals' | 'economics',
+    section: 'focus' | 'business' | 'audience' | 'channels' | 'goals' | 'economics',
   ) => {
-    if (section === 'focus') {
+    if (section === 'channels') {
+      setConfirmChannels(false);
+    } else if (section === 'focus') {
       setConfirmFocus(false);
     } else if (section === 'business') {
       setConfirmBusiness(false);
@@ -4099,19 +4162,6 @@ export function CampaignWizardModal({
                 ? 'campaign-wizard-step-6'
             : undefined;
 
-  const derivedCac = formatDerivedEstimate(pickDerivedValue(preview?.derived, ['estimatedCAC', 'estimatedCac']));
-  const derivedMargin = formatDerivedEstimate(
-    pickDerivedValue(preview?.derived, ['estimatedMarginPerUnit', 'estimated_margin_per_unit']),
-  );
-  const derivedCltv = formatDerivedEstimate(pickDerivedValue(preview?.derived, ['estimatedCLTV', 'estimatedCltv']));
-  const derivedRatio = formatDerivedEstimate(pickDerivedValue(preview?.derived, ['cacCltvRatio', 'cac_cltv_ratio']));
-  const budgetCategory = pickDerivedValue(preview?.derived, ['budgetCategory', 'budget_category']);
-  const executionCapacity = pickDerivedValue(preview?.derived, ['executionCapacity', 'execution_capacity']);
-  const primaryChannelDependency = pickDerivedValue(preview?.derived, ['primaryChannelDependency', 'primary_channel_dependency']);
-
-  const hasDerivedInsights = Boolean(
-    derivedCac || derivedMargin || derivedCltv || derivedRatio || budgetCategory || executionCapacity || primaryChannelDependency,
-  );
   const audienceFilledCount = countFilled([
     effectivePreviewStep3?.primaryTargetSegment,
     effectivePreviewStep3?.targetPersona,
@@ -4121,6 +4171,17 @@ export function CampaignWizardModal({
     effectivePreviewStep3?.painPoints,
     effectivePreviewStep3?.decisionProcess,
     effectivePreviewStep3?.buyerRoles,
+  ]);
+  // V3-676: the step 4 answers the Channels section shows.
+  const channelsFilledCount = countFilled([
+    effectivePreviewStep2?.salesChannels,
+    effectivePreviewStep2?.primaryConversionPath,
+    effectivePreviewStep2?.contactMethods,
+    effectivePreviewStep2?.websiteTakesOrders,
+    effectivePreviewStep2?.planChannels,
+    effectivePreviewStep2?.socialHandles,
+    effectivePreviewStep2?.digitalPresenceLinks,
+    previewValue(effectivePreviewStep4, 'trustSignals') as string[] | undefined,
   ]);
   const goalsFilledCount = countFilled([
     showMoney(effectivePreviewStep4?.monthlyMarketingBudget) ?? effectivePreviewStep4?.monthlyMarketingSpend,
@@ -4638,7 +4699,6 @@ export function CampaignWizardModal({
                     {(
                       [
                         ['sellsTo', 'Who do you sell to?', 'Select who you sell to', sellsToOptions],
-                        ['sellsVia', 'How do you sell?', 'Select where the sale happens', sellsViaOptions],
                         ['offerType', 'What do you mainly sell?', 'Choose one', offerTypeOptions],
                       ] as const
                     ).map(([name, label, placeholder, options]) => (
@@ -5302,6 +5362,49 @@ export function CampaignWizardModal({
                           />
                         )}
                       />
+                      {asksChildrenAudience ? (
+                        <div
+                          className="space-y-2 rounded-lg border border-amber-500/40 p-3"
+                          data-testid="wizard-children-audience"
+                        >
+                          <p className="text-sm text-foreground/90">
+                            You picked Under 18. Marketing aimed at children is checked more carefully, and the plan
+                            runs those checks only if it knows. Is this business aimed at under-18s?
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={watchedChildrenAudience === 'yes' ? 'default' : 'outline'}
+                              data-testid="wizard-children-audience-yes"
+                              onClick={() => step3Form.setValue('childrenAudience', 'yes', { shouldDirty: true })}
+                            >
+                              Yes, it is aimed at under-18s
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              data-testid="wizard-children-audience-no"
+                              onClick={() => {
+                                step3Form.setValue(
+                                  'ageRanges',
+                                  (step3Form.getValues('ageRanges') ?? []).filter((age) => age !== 'under_18'),
+                                  { shouldDirty: true },
+                                );
+                                step3Form.setValue('childrenAudience', '', { shouldDirty: true });
+                              }}
+                            >
+                              No, take Under 18 out of the age groups
+                            </Button>
+                          </div>
+                          <SubtleNote>
+                            {watchedChildrenAudience === 'yes'
+                              ? 'Noted: the plan treats this as an audience of children.'
+                              : 'If you leave this, a reviewer will ask before research starts.'}
+                          </SubtleNote>
+                        </div>
+                      ) : null}
                     </div>
                     <div className="space-y-2">
                       <FieldLabel label="Who buys more?" />
@@ -5438,6 +5541,25 @@ export function CampaignWizardModal({
                     setErrorMessage('Choose how customers do it.');
                     return;
                   }
+                  // V3-674: a "Retail store" row from before the split says
+                  // whether it is the business's own shop or shops that stock it.
+                  const unsplitIndex = (step2Form.getValues('salesChannels') ?? []).findIndex(
+                    (row) => row.channel === UNSPLIT_RETAIL_CHANNEL,
+                  );
+                  if (unsplitIndex >= 0) {
+                    step2Form.setError(`salesChannels.${unsplitIndex}.channel`, {
+                      type: 'manual',
+                      message: 'Say whether this is your own shop or shops that stock you.',
+                    });
+                    setErrorMessage('"Retail store" is now two choices: say which one it is.');
+                    return;
+                  }
+                  // V3-687: asked only when the channels do not settle it.
+                  if (asksSellsVia && !normalizeString(step2Form.getValues('sellsVia'))) {
+                    step2Form.setError('sellsVia', { type: 'manual', message: 'Choose how you mainly sell.' });
+                    setErrorMessage('Choose how you mainly sell.');
+                    return;
+                  }
                   // V3-672: the route questions the listed channels raise.
                   const asked = routeQuestionAsks(step2Form.getValues('salesChannels'), salesChannelOptions);
                   const routeAnswers = routeQuestionsFor(step2Form.getValues('salesChannels'), salesChannelOptions, {
@@ -5480,11 +5602,7 @@ export function CampaignWizardModal({
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-3">
-                      <FieldLabel
-                        label="Ranked sales channels"
-                        required
-                        helper="Rank 1 brings the most sales. Add each channel's share of sales if you know it."
-                      />
+                      <FieldLabel label="Ranked sales channels" required />
                       <Button
                         data-testid="campaign-wizard-add-salesChannel"
                         type="button"
@@ -5497,6 +5615,11 @@ export function CampaignWizardModal({
                         Add channel
                       </Button>
                     </div>
+                    {/* V3-684: what the rank and the share mean, in view rather than in a tooltip. */}
+                    <SubtleNote>
+                      Rank 1 is the channel that brings the most sales today. Add each channel&rsquo;s share of sales if
+                      you know it, and leave the share blank if you don&rsquo;t.
+                    </SubtleNote>
                     <FieldMeta error={getSalesChannelsErrorMessage(step2Form.formState.errors.salesChannels)} />
 
                     {salesChannelFields.length ? (
@@ -5552,6 +5675,35 @@ export function CampaignWizardModal({
                               <X className="h-4 w-4" />
                             </Button>
 
+                            {selectedChannel === UNSPLIT_RETAIL_CHANNEL ? (
+                              <div
+                                className="space-y-2 rounded-lg border border-amber-500/40 p-3 lg:col-span-3"
+                                data-testid={wizardFieldTestId(`salesChannels.${index}.unsplitRetail`)}
+                              >
+                                <p className="text-sm text-foreground/90">
+                                  You chose &ldquo;Retail store&rdquo; before it became two choices. Which is it?
+                                </p>
+                                <div className="flex flex-wrap gap-2">
+                                  {unsplitRetailChoices.map((choice) => (
+                                    <Button
+                                      key={choice.value}
+                                      type="button"
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() =>
+                                        step2Form.setValue(`salesChannels.${index}.channel`, choice.value, {
+                                          shouldDirty: true,
+                                          shouldValidate: true,
+                                        })
+                                      }
+                                    >
+                                      {choice.label}
+                                    </Button>
+                                  ))}
+                                </div>
+                              </div>
+                            ) : null}
+
                             {showCustomName ? (
                               <div className="lg:col-span-2">
                                 <Input data-testid={wizardFieldTestId(`salesChannels.${index}.customName`)} className={wizardInputClassName} placeholder="Custom channel name" {...step2Form.register(`salesChannels.${index}.customName`)} />
@@ -5593,6 +5745,30 @@ export function CampaignWizardModal({
                         Add channel
                       </EmptyActionButton>
                     )}
+                    {asksSellsVia ? (
+                      <div className="space-y-2">
+                        <FieldLabel
+                          label="How do you mainly sell?"
+                          required
+                          helper="Your channels above do not settle it, so tell us where most sales happen."
+                        />
+                        <Controller
+                          name="sellsVia"
+                          control={step2Form.control}
+                          render={({ field }) => (
+                            <OptionSelect
+                              testId={wizardFieldTestId('sellsVia')}
+                              className={wizardInputClassName}
+                              placeholder="Choose one"
+                              options={sellsViaOptions}
+                              value={field.value}
+                              onChange={field.onChange}
+                            />
+                          )}
+                        />
+                        <FieldMeta error={step2Form.formState.errors.sellsVia?.message} />
+                      </div>
+                    ) : null}
                     {salesShareTotal > 100 ? (
                       <p className="text-sm text-amber-700 dark:text-amber-400" role="status" data-testid="wizard-sales-share-warning">
                         These shares add up to more than 100%. Rough is fine, but check they make sense together.
@@ -5622,9 +5798,8 @@ export function CampaignWizardModal({
                         </Select>
                       )}
                     />
-                    <SubtleNote>
-                      {optionLabels.label('primaryConversionPath', step2Form.getValues('primaryConversionPath')) || 'The moment someone becomes a customer. How they do it comes next.'}
-                    </SubtleNote>
+                    {/* V3-684: the hint, not the answer just chosen again. */}
+                    <SubtleNote>The moment someone becomes a customer. How they do it comes next.</SubtleNote>
                     <FieldMeta error={step2Form.formState.errors.primaryConversionPath?.message} />
                   </div>
 
@@ -6800,9 +6975,9 @@ export function CampaignWizardModal({
                   <TagInputField
                     fieldKey="channelsToAvoid"
                     label="Channels to avoid"
-                    helper="Add channels that should be avoided."
-                    footnote="Press Enter or click Add after each channel"
-                    placeholder="e.g. cold calling, influencer partnerships"
+                    helper="Pick from the list below. Type a channel only if the list does not have it."
+                    footnote="Press Enter or click Add after a typed channel"
+                    placeholder="A channel the list does not have"
                     values={watchedChannelsToAvoid}
                     pendingValue={channelsToAvoidDraft}
                     onPendingChange={setChannelsToAvoidDraft}
@@ -6820,15 +6995,44 @@ export function CampaignWizardModal({
                     })}
                     error={getArrayFieldError(step3Form.formState.errors.channelsToAvoid)}
                   />
+                  {/* V3-675: picked from the channel catalogue the backend serves; a typed name that
+                      matches no channel is held for a reviewer at intake review, never dropped. */}
+                  {currentMarketingActivityChannelOptions.length ? (
+                    <Select
+                      key={`channelsToAvoid-${watchedChannelsToAvoid.length}`}
+                      onValueChange={(value) => {
+                        const option = currentMarketingActivityChannelOptions.find((entry) => entry.value === value);
+                        if (option && !watchedChannelsToAvoid.includes(option.label)) {
+                          step3Form.setValue('channelsToAvoid', [...watchedChannelsToAvoid, option.label], {
+                            shouldDirty: true,
+                            shouldValidate: true,
+                          });
+                        }
+                      }}
+                    >
+                      <SelectTrigger data-testid={wizardFieldTestId('channelsToAvoid.pick')} className={wizardInputClassName}>
+                        <SelectValue placeholder="Add a channel from the list" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {currentMarketingActivityChannelOptions
+                          .filter((option) => option.value !== 'other' && !watchedChannelsToAvoid.includes(option.label))
+                          .map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  ) : null}
 
                   <InlineDivider />
 
                   <TagInputField
                     fieldKey="channelsStronglyPreferred"
                     label="Channels strongly preferred"
-                    helper="Add channels you strongly prefer."
-                    footnote="Press Enter or click Add after each channel"
-                    placeholder="e.g. organic search, email, WhatsApp"
+                    helper="Pick from the list below. Type a channel only if the list does not have it."
+                    footnote="Press Enter or click Add after a typed channel"
+                    placeholder="A channel the list does not have"
                     values={watchedChannelsStronglyPreferred}
                     pendingValue={channelsPreferredDraft}
                     onPendingChange={setChannelsPreferredDraft}
@@ -6846,6 +7050,35 @@ export function CampaignWizardModal({
                     })}
                     error={getArrayFieldError(step3Form.formState.errors.channelsStronglyPreferred)}
                   />
+                  {/* V3-675: picked from the channel catalogue the backend serves; a typed name that
+                      matches no channel is held for a reviewer at intake review, never dropped. */}
+                  {currentMarketingActivityChannelOptions.length ? (
+                    <Select
+                      key={`channelsStronglyPreferred-${watchedChannelsStronglyPreferred.length}`}
+                      onValueChange={(value) => {
+                        const option = currentMarketingActivityChannelOptions.find((entry) => entry.value === value);
+                        if (option && !watchedChannelsStronglyPreferred.includes(option.label)) {
+                          step3Form.setValue('channelsStronglyPreferred', [...watchedChannelsStronglyPreferred, option.label], {
+                            shouldDirty: true,
+                            shouldValidate: true,
+                          });
+                        }
+                      }}
+                    >
+                      <SelectTrigger data-testid={wizardFieldTestId('channelsStronglyPreferred.pick')} className={wizardInputClassName}>
+                        <SelectValue placeholder="Add a channel from the list" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {currentMarketingActivityChannelOptions
+                          .filter((option) => option.value !== 'other' && !watchedChannelsStronglyPreferred.includes(option.label))
+                          .map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  ) : null}
 
                   <InlineDivider />
 
@@ -6923,7 +7156,12 @@ export function CampaignWizardModal({
                   <div className="grid gap-4 lg:grid-cols-2">
                     {(
                       [
-                        ['averageOrderValueAmount', 'Average order value', 'What a typical order is worth.', asksPurchaseQuestions],
+                        [
+                          'averageOrderValueAmount',
+                          asksBookingQuestions ? 'Average booking value' : 'Average order value',
+                          asksBookingQuestions ? 'What a typical booking is worth.' : 'What a typical order is worth.',
+                          asksPurchaseQuestions,
+                        ],
                         ['typicalDealValue', 'Typical deal value', 'What a typical closed deal is worth.', asksLeadGenerationQuestions],
                       ] as const
                     ).filter(([, , , asked]) => asked).map(([name, label, helper]) => (
@@ -6952,14 +7190,17 @@ export function CampaignWizardModal({
                       </div>
                     ))}
                     <div className="space-y-2">
-                      <FieldLabel label="Gross margin percentage" />
+                      <FieldLabel
+                        label="Gross margin percentage"
+                        helper="What you keep of each sale after the cost of the goods, packaging, shipping, payment fees, marketplace fees and returns, before marketing. Margin is not markup: selling for 100 what costs 60 is a 40% margin."
+                      />
                       <Input data-testid={wizardFieldTestId('grossMarginPercentage')} className={wizardInputClassName} placeholder="e.g. 42%" {...step3Form.register('grossMarginPercentage')} />
                       <FieldMeta error={step3Form.formState.errors.grossMarginPercentage?.message} />
                     </div>
                     <div className="space-y-2">
                       <FieldLabel
                         label="Roughly what gross margin do you keep on that?"
-                        helper="Revenue minus what it costs you to deliver, before marketing."
+                        helper="Revenue minus what it costs you to deliver, before marketing. If you don't know, choose Don't know: we will ask for the exact figure before research starts (the percentage field above says what to take off)."
                         required
                       />
                       <Controller
@@ -6982,11 +7223,19 @@ export function CampaignWizardModal({
                       />
                       <FieldMeta error={step3Form.formState.errors.grossMarginBand?.message} />
                     </div>
-                    {asksLeadGenerationQuestions ? (
+                    {asksLeadGenerationQuestions || asksBookingQuestions ? (
                     <div className="space-y-2">
                       <FieldLabel
-                        label="Of the enquiries you get, how many become customers?"
-                        helper="If you do not track this yet, say so - we will model a range instead of assuming a number."
+                        label={
+                          asksBookingQuestions && !asksLeadGenerationQuestions
+                            ? 'Of the bookings you take, how many are kept?'
+                            : 'Of the enquiries you get, how many become customers?'
+                        }
+                        helper={
+                          asksBookingQuestions && !asksLeadGenerationQuestions
+                            ? 'Kept means the customer turned up. If you do not track this yet, say so - we will model a range instead of assuming a number.'
+                            : 'If you do not track this yet, say so - we will model a range instead of assuming a number.'
+                        }
                       />
                       <Controller
                         name="closeRateBand"
@@ -7080,11 +7329,11 @@ export function CampaignWizardModal({
                     </div>
                     {asksPurchaseQuestions ? (
                     <div className="space-y-2">
-                      <FieldLabel label="Monthly order volume" />
+                      <FieldLabel label={asksBookingQuestions ? 'Bookings a month' : 'Monthly order volume'} />
                       <Input
                         data-testid={wizardFieldTestId('monthlyOrderVolume')}
                         className={wizardInputClassName}
-                        placeholder="e.g. 80-140 orders per month"
+                        placeholder={asksBookingQuestions ? 'e.g. 60-90 bookings a month' : 'e.g. 80-140 orders per month'}
                         {...step3Form.register('monthlyOrderVolume')}
                       />
                       <FieldMeta error={step3Form.formState.errors.monthlyOrderVolume?.message} />
@@ -7136,11 +7385,21 @@ export function CampaignWizardModal({
                     </div>
                     ) : null}
                     <div className="space-y-2">
-                      <FieldLabel label="How many more orders a month could you take on?" />
+                      <FieldLabel
+                        label={
+                          asksBookingQuestions
+                            ? 'How many more bookings a month could you take on?'
+                            : 'How many more orders a month could you take on?'
+                        }
+                      />
                       <Input
                         data-testid={wizardFieldTestId('monthlyCapacity')}
                         className={wizardInputClassName}
-                        placeholder="Before stock, delivery or people run out - e.g. 300, or no limit"
+                        placeholder={
+                          asksBookingQuestions
+                            ? 'Before your calendar or staff run out - e.g. 40, or no limit'
+                            : 'Before stock, delivery or people run out - e.g. 300, or no limit'
+                        }
                         {...step3Form.register('monthlyCapacity')}
                       />
                       <FieldMeta error={step3Form.formState.errors.monthlyCapacity?.message} />
@@ -7155,16 +7414,22 @@ export function CampaignWizardModal({
                       />
                       <FieldMeta error={step3Form.formState.errors.productCost?.message} />
                     </div>
+                    {/* V3-679: subscription questions only for a business that offers one; a value an
+                        earlier draft saved stays shown and kept. */}
+                    {watchedSubscriptionOffered === 'yes' || normalizeString(step3Form.watch('monthlyOrdersPerSubscriber')) ? (
                     <div className="space-y-2">
                       <FieldLabel label="Monthly orders per subscriber" />
                       <Input data-testid={wizardFieldTestId('monthlyOrdersPerSubscriber')} className={wizardInputClassName} placeholder="e.g. 2.3" {...step3Form.register('monthlyOrdersPerSubscriber')} />
                       <FieldMeta error={step3Form.formState.errors.monthlyOrdersPerSubscriber?.message} />
                     </div>
+                    ) : null}
+                    {watchedSubscriptionOffered === 'yes' || normalizeString(step3Form.watch('monthlyChurnRate')) ? (
                     <div className="space-y-2">
                       <FieldLabel label="Monthly churn rate" />
                       <Input data-testid={wizardFieldTestId('monthlyChurnRate')} className={wizardInputClassName} placeholder="e.g. 4.5%" {...step3Form.register('monthlyChurnRate')} />
                       <FieldMeta error={step3Form.formState.errors.monthlyChurnRate?.message} />
                     </div>
+                    ) : null}
                     <div className="space-y-2">
                       <FieldLabel label="Customer retention pattern" />
                       <Controller
@@ -7264,10 +7529,21 @@ export function CampaignWizardModal({
                       />
                       <FieldMeta error={step3Form.formState.errors.repeatPurchaseFrequency?.message} />
                     </div>
-                    {asksLeadGenerationQuestions ? (
+                    {asksLeadGenerationQuestions || asksBookingQuestions ? (
                     <div className="space-y-2">
-                      <FieldLabel label="Sales cycle length" />
-                      <Input data-testid={wizardFieldTestId('salesCycleLength')} className={wizardInputClassName} placeholder="e.g. 14 days" {...step3Form.register('salesCycleLength')} />
+                      <FieldLabel
+                        label={
+                          asksBookingQuestions && !asksLeadGenerationQuestions
+                            ? 'Time from first contact to the appointment'
+                            : 'Sales cycle length'
+                        }
+                      />
+                      <Input
+                        data-testid={wizardFieldTestId('salesCycleLength')}
+                        className={wizardInputClassName}
+                        placeholder={asksBookingQuestions && !asksLeadGenerationQuestions ? 'e.g. 3 days' : 'e.g. 14 days'}
+                        {...step3Form.register('salesCycleLength')}
+                      />
                       <FieldMeta error={step3Form.formState.errors.salesCycleLength?.message} />
                     </div>
                     ) : null}
@@ -7333,10 +7609,6 @@ export function CampaignWizardModal({
                             value={optionLabels.label('sellsTo', effectivePreviewStep2?.sellsTo)}
                           />
                           <SummaryField
-                            label="How you sell"
-                            value={optionLabels.label('sellsVia', effectivePreviewStep2?.sellsVia)}
-                          />
-                          <SummaryField
                             label="What you mainly sell"
                             value={optionLabels.label('offerType', effectivePreviewStep2?.offerType)}
                           />
@@ -7348,7 +7620,6 @@ export function CampaignWizardModal({
                           <SummaryField label="Product or service" value={formatStringOrList(effectivePreviewStep2?.productOrService as string[] | string | undefined)} />
                           <SummaryField label="Price range" value={showPriceRange(effectivePreviewStep2)} />
                           <SummaryField label="Price position" value={optionLabels.label('pricePosition', previewValue(effectivePreviewStep2, 'pricePosition'))} />
-                          <SummaryField label="Sales channels" value={formatRankedSalesChannels(effectivePreviewStep2?.salesChannels, optionLabels, campaignMarketCode)} className="md:col-span-2" />
                           <SummaryField label="Most wants to grow" value={effectivePreviewStep2?.priorityOffering} />
                           <SummaryField label="Offer summary" value={effectivePreviewStep2?.offerSummary} />
                           <SummaryField label="Differentiators" value={formatStringList(effectivePreviewStep2?.differentiators)} />
@@ -7394,6 +7665,65 @@ export function CampaignWizardModal({
                           <SummaryField label="Who buys more" value={optionLabels.label('genderSkew', previewValue(effectivePreviewStep3, 'genderSkew'))} />
                           <SummaryField label="Buying triggers" value={formatStringList(previewValue(effectivePreviewStep3, 'buyingTriggers') as string[] | undefined)} />
                         </ReviewGrid>
+                      </ReviewSection>
+
+                      <ReviewSection
+                        title="Channels"
+                        description="Where you sell, what a customer does, and what this plan covers."
+                        filledLabel={`${channelsFilledCount}/8 filled`}
+                        onEdit={() => openPreviewSectionEditor(4, 'channels')}
+                        confirmationId="wizard-confirm-channels"
+                        confirmationLabel="I confirm these channel answers are accurate"
+                        checked={confirmChannels}
+                        onCheckedChange={setConfirmChannels}
+                      >
+                        <ReviewGrid>
+                          <SummaryField label="Sales channels" value={formatRankedSalesChannels(effectivePreviewStep2?.salesChannels, optionLabels, campaignMarketCode)} className="md:col-span-2" />
+                          <SummaryField label="What a customer does" value={optionLabels.label('primaryConversionPath', effectivePreviewStep2?.primaryConversionPath)} />
+                          <SummaryField label="How they do it" value={optionLabels.list('contactMethods', effectivePreviewStep2?.contactMethods)} />
+                          <SummaryField label="Your website takes orders" value={optionLabels.label('websiteTakesOrders', effectivePreviewStep2?.websiteTakesOrders)} />
+                          <SummaryField label="Sales finished in chat" value={optionLabels.label('chatClose', effectivePreviewStep2?.chatClose)} />
+                          <SummaryField
+                            label="Channels this plan covers"
+                            value={formatStringList(
+                              (effectivePreviewStep2?.planChannels ?? []).map(
+                                (channel) => salesChannelOptions.find((option) => option.value === channel)?.label ?? channel,
+                              ),
+                            )}
+                          />
+                          <SummaryField
+                            label="Social handles"
+                            value={formatStringList(
+                              (effectivePreviewStep2?.socialHandles ?? []).map(
+                                (entry) =>
+                                  `${socialPlatformOptions.find((option) => option.value === entry.platform)?.label ?? entry.platform}: ${entry.handle}`,
+                              ),
+                            )}
+                          />
+                          <SummaryField
+                            label="Presence links"
+                            value={formatStringList(
+                              (effectivePreviewStep2?.digitalPresenceLinks ?? []).map(
+                                (entry) =>
+                                  `${presenceLinkTypeOptions.find((option) => option.value === entry.type)?.label ?? entry.type}: ${entry.url}`,
+                              ),
+                            )}
+                            className="md:col-span-2"
+                          />
+                          <SummaryField label="Trust signals" value={formatStringList(previewValue(effectivePreviewStep4, 'trustSignals') as string[] | undefined)} className="md:col-span-2" />
+                        </ReviewGrid>
+                        {reviewCheck?.planScope ? (
+                          <div className="mt-4 space-y-2 rounded-xl border border-border/80 p-3" data-testid="wizard-review-plan-scope">
+                            <p className="text-sm font-medium text-foreground/90">{reviewCheck.planScope.title}</p>
+                            <ul className="space-y-1">
+                              {reviewCheck.planScope.lines.map((line) => (
+                                <li key={line} className="text-sm text-foreground/80">
+                                  {renderPlanScopeLine(line)}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ) : null}
                       </ReviewSection>
 
                       <ReviewSection
@@ -7516,22 +7846,51 @@ export function CampaignWizardModal({
                         </ReviewGrid>
                       </ReviewSection>
 
-                      {hasDerivedInsights && !uiPreviewMode ? (
-                        <Card className="rounded-2xl border-border/80 bg-card/95 shadow-none">
+                      {reviewCheck && (reviewCheck.issues.length > 0 || reviewCheck.holds.length > 0) ? (
+                        <FinalConfirmationCard>
                           <CardHeader>
-                            <CardTitle className="text-lg">Estimates Based On Your Inputs</CardTitle>
-                            <CardDescription>These are directional estimates, not hard truths. They are based on the information you shared.</CardDescription>
+                            <CardTitle className="text-lg">Check before you generate</CardTitle>
+                            <CardDescription>
+                              The same checks run when you generate. Fix what you can now; anything left is asked
+                              before research starts.
+                            </CardDescription>
                           </CardHeader>
-                          <CardContent className="grid gap-4 md:grid-cols-2">
-                            {derivedCac ? <SummaryField label="Estimated CAC" value={`Based on your inputs, your estimated CAC is ${derivedCac}.`} /> : null}
-                            {derivedMargin ? <SummaryField label="Estimated Margin" value={`Based on your inputs, your estimated margin per unit is ${derivedMargin}.`} /> : null}
-                            {derivedCltv ? <SummaryField label="Estimated CLTV" value={`Based on your inputs, your estimated CLTV is ${derivedCltv}.`} /> : null}
-                            {derivedRatio ? <SummaryField label="CAC:CLTV Ratio" value={`Your current CAC to CLTV ratio estimate is ${derivedRatio}.`} /> : null}
-                            {budgetCategory ? <SummaryField label="Budget Category" value={`Your business appears to be in the ${String(budgetCategory)} budget category.`} /> : null}
-                            {executionCapacity ? <SummaryField label="Execution Capacity" value={`Based on your setup, your execution capacity looks ${String(executionCapacity)}.`} /> : null}
-                            {primaryChannelDependency ? <SummaryField label="Primary Channel Dependency" value={`You seem ${String(primaryChannelDependency)} dependent on one main sales channel.`} /> : null}
+                          <CardContent>
+                            <ul className="space-y-2" data-testid="wizard-review-check">
+                              {reviewCheck.issues.map((issue) => (
+                                <li
+                                  key={`${issue.code}.${issue.field ?? ''}`}
+                                  className="flex items-center justify-between gap-3 rounded-xl border border-white/10 px-3 py-2"
+                                >
+                                  <span className="text-sm text-white/90">
+                                    {issue.message}
+                                    {issue.severity === 'error' ? (
+                                      <MutedSummaryText> · Needed before you can generate</MutedSummaryText>
+                                    ) : null}
+                                  </span>
+                                  {issue.step && issue.step >= 1 && issue.step <= 6 ? (
+                                    <LightOutlineButton
+                                      type="button"
+                                      onClick={() =>
+                                        openPreviewSectionEditor(
+                                          issue.step as 1 | 2 | 3 | 4 | 5 | 6,
+                                          REVIEW_SECTION_BY_STEP[issue.step as 1 | 2 | 3 | 4 | 5 | 6],
+                                        )
+                                      }
+                                    >
+                                      Edit step {issue.step}
+                                    </LightOutlineButton>
+                                  ) : null}
+                                </li>
+                              ))}
+                              {reviewCheck.holds.map((hold) => (
+                                <li key={hold.kind} className="rounded-xl border border-white/10 px-3 py-2 text-sm text-white/90">
+                                  {hold.message}
+                                </li>
+                              ))}
+                            </ul>
                           </CardContent>
-                        </Card>
+                        </FinalConfirmationCard>
                       ) : null}
 
                       {intakeGaps.length > 0 ? (

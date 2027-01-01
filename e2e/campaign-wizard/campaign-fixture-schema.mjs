@@ -99,7 +99,9 @@ const step2Schema = z
     ]),
     // v3: who the business sells to and how; the backend derives the model.
     sellsTo: z.enum(['consumers', 'businesses', 'both']),
-    sellsVia: z.enum(['own_channel', 'marketplaces', 'partners', 'mix']),
+    // V3-687: no longer asked on step 2. Answered on step 4 only when the
+    // sales channels do not settle it; otherwise derived from them.
+    sellsVia: z.enum(['own_channel', 'marketplaces', 'partners', 'mix']).optional(),
     // V3-474: what the business mainly sells.
     offerType: z.enum(['physical', 'software', 'service', 'digital']),
     audienceModel: z.enum(['single_sided', 'b2b2c', 'marketplace_platform', 'multi_sided', 'unknown']),
@@ -141,6 +143,8 @@ const step3Schema = z
     decisionProcess: boundedText(500),
     buyerRoles: boundedStringList(120).max(10).default([]),
     ageRanges: z.array(z.enum(['under_18', '18_24', '25_34', '35_44', '45_54', '55_plus'])).optional(),
+    // V3-686: asked when the ages include under 18 and step 2 lacks the children category.
+    childrenAudience: z.enum(['yes']).optional(),
     genderSkew: z.enum(['mostly_women', 'mostly_men', 'even', 'unknown']).optional(),
     buyingTriggers: boundedStringList(200).max(10).optional(),
   })
@@ -163,6 +167,11 @@ const salesChannelSchema = z
       'tiktok_shop',
       'instagram',
       'whatsapp',
+      // V3-674: "Retail store" split into the business's own shop and shops
+      // that stock it. retail_store stays until each fixture that lists it
+      // says which one it is (the wizard no longer offers it).
+      'own_shop',
+      'wholesale',
       'retail_store',
       'justdial',
       'google_business',
@@ -223,6 +232,10 @@ const step4Schema = z
       'other',
     ]),
     contactMethods: z.array(z.enum(['website', 'phone', 'message'])).optional(),
+    // V3-672: asked where the listed channels raise them.
+    websiteTakesOrders: z.enum(['yes', 'info_only', 'dont_know']).optional(),
+    chatClose: z.enum(['yes', 'no', 'dont_know']).optional(),
+    planChannels: z.array(z.string().min(1)).optional(),
     trustSignals: boundedStringList(200).max(20).default([]),
     // V3-542: 'none yet' answers the trust-signals question.
     trustSignalsNoneYet: z.boolean().optional(),
@@ -362,6 +375,8 @@ const step6Schema = z
     monthlyCapacity: z.union([z.number().int().nonnegative(), z.literal('no_limit')]).optional(),
     subscriptionOffered: z.boolean().optional(),
     subscriberMonths: z.number().int().positive().max(240).optional(),
+    // V3-672: the subscription is the main offer or an add-on.
+    subscriptionMode: z.enum(['main', 'addon', 'dont_know']).optional(),
     repeatPurchaseFrequency: z.enum(['', 'never', 'every_few_months', 'monthly', 'weekly']).default(''),
     salesCycleLength: optionalTextMax(120),
     // The margin band the unit economics are built on, with no opt-out - the

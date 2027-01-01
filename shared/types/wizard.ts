@@ -84,6 +84,10 @@ export const SALES_CHANNEL_VALUES = [
   'tiktok_shop',
   'instagram',
   'whatsapp',
+  // V3-674: "Retail store" split into the business's own shop and shops that
+  // stock it; retail_store stays for a draft saved before the split.
+  'own_shop',
+  'wholesale',
   'retail_store',
   'justdial',
   'google_business',
@@ -187,6 +191,8 @@ export const GROSS_MARGIN_BAND_VALUES = [
   'from_40_to_60_percent',
   'from_60_to_80_percent',
   'above_80_percent',
+  // V3-683: no band; the exact margin is asked at intake review.
+  'dont_know',
 ] as const;
 
 export type GrossMarginBand = (typeof GROSS_MARGIN_BAND_VALUES)[number];
@@ -316,6 +322,7 @@ export const GROSS_MARGIN_BAND_LABELS: Record<GrossMarginBand, string> = {
   from_40_to_60_percent: '40% to 60%',
   from_60_to_80_percent: '60% to 80%',
   above_80_percent: 'Above 80%',
+  dont_know: "Don't know",
 };
 
 export const CLOSE_RATE_BAND_LABELS: Record<CloseRateBand, string> = {
@@ -811,6 +818,10 @@ export interface WizardPreviewStep2 {
   contactMethods?: string[];
   socialHandles?: SocialHandle[];
   digitalPresenceLinks?: DigitalPresenceLink[];
+  /** V3-676: the step 4 route answers, shown on Review. */
+  websiteTakesOrders?: string | null;
+  chatClose?: string | null;
+  planChannels?: string[];
 }
 
 export interface WizardPreviewStep3 {
@@ -1001,6 +1012,25 @@ export interface WizardOptionsResponseV2 {
    * with no entry is asked for every list.
    */
   listConsentRules?: Record<string, Record<'email' | 'sms' | 'whatsapp', 'required' | 'not_required'>>;
+  /** V3-680: list sizes that mean there is no list, so its consent is not asked. */
+  listConsentNoListSizes?: string[];
+  /** V3-687: each sales-channel kind's route kind; a kind with no entry is unknown. */
+  salesChannelRouteKinds?: Record<string, string>;
+  /** V3-685: the question groups (purchase, lead, booking) each conversion path asks. */
+  conversionPathQuestionGroups?: Record<string, Array<'purchase' | 'lead' | 'booking'>>;
+}
+
+/** V3-676 / V3-677: the Review step's read-only check. */
+export interface WizardReviewCheckV2 {
+  issues: Array<{
+    code: string;
+    severity: 'error' | 'warn';
+    step: number | null;
+    field: string | null;
+    message: string;
+  }>;
+  holds: Array<{ kind: string; message: string }>;
+  planScope: { title: string; lines: string[] } | null;
 }
 
 export interface WizardStateResponseV2 {

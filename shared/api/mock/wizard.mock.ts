@@ -3,6 +3,7 @@ import type {
   WizardCommitResponseV2,
   WizardOptionsResponseV2,
   WizardPreview,
+  WizardReviewCheckV2,
   WizardStateResponseV2,
   WizardStepState,
 } from '@/shared/types/wizard';
@@ -347,6 +348,11 @@ export const wizardMockAdapter = {
       return [];
     }
     return Array.from(campaignSteps.values());
+  },
+
+  async getReviewCheck(): Promise<WizardReviewCheckV2> {
+    await delay(60);
+    return { issues: [], holds: [], planScope: null };
   },
 
   async getPreview(campaignId: ID): Promise<WizardPreview> {

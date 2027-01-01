@@ -9,6 +9,7 @@ import type {
   WizardCommitResponseV2,
   WizardOptionsResponseV2,
   WizardPreview,
+  WizardReviewCheckV2,
   WizardStateResponseV2,
   WizardStepState,
 } from '@/shared/types/wizard';
@@ -616,6 +617,7 @@ function buildLegacyStepDataFromState(
       decisionProcess: normalizeNullableString(step3.decisionProcess),
       buyerRoles: normalizeStringList(step3.buyerRoles),
       ageRanges: normalizeStringList(step3.ageRanges),
+      childrenAudience: step3.childrenAudience === 'yes' ? 'yes' : undefined,
       genderSkew: normalizeNullableString(step3.genderSkew),
       buyingTriggers: normalizeStringList(step3.buyingTriggers),
     });
@@ -626,10 +628,11 @@ function buildLegacyStepDataFromState(
       salesChannels: normalizeSalesChannels(step4.salesChannels),
       primaryConversionPath: normalizeNullableString(step4.primaryConversionPath),
       contactMethods: normalizeStringList(step4.contactMethods),
-      // V3-672: read back, so a reopened draft keeps them.
+      // V3-672 / V3-687: read back, so a reopened draft keeps them.
       websiteTakesOrders: normalizeNullableString(step4.websiteTakesOrders),
       chatClose: normalizeNullableString(step4.chatClose),
       planChannels: Array.isArray(step4.planChannels) ? normalizeStringList(step4.planChannels) : undefined,
+      sellsVia: normalizeNullableString(step4.sellsVia),
       socialHandles: normalizeSocialHandles(step4.socialHandles),
       digitalPresenceLinks: normalizeDigitalPresenceLinks(step4.digitalPresenceLinks),
       trustSignals: normalizeStringList(step4.trustSignals),
@@ -816,6 +819,12 @@ function buildPreviewFromState(state: WizardStateResponseV2): WizardPreview {
     salesChannels: channelsStep.salesChannels,
     socialHandles: channelsStep.socialHandles,
     digitalPresenceLinks: channelsStep.digitalPresenceLinks,
+    // V3-676: the step 4 answers the Review step shows and the client confirms.
+    primaryConversionPath: channelsStep.primaryConversionPath,
+    contactMethods: channelsStep.contactMethods,
+    websiteTakesOrders: channelsStep.websiteTakesOrders,
+    chatClose: channelsStep.chatClose,
+    planChannels: channelsStep.planChannels,
   } as WizardPreview['steps']['step2'];
   const step4 = buildPreviewStep4FromState(state) as WizardPreview['steps']['step4'];
 
@@ -956,6 +965,8 @@ function buildStep3Payload(data: Record<string, unknown>) {
     buyerRoles: buyerRoles.length ? buyerRoles : undefined,
     // v3 P6. Sent as an empty list too, so clearing an answer clears it.
     ageRanges: normalizeStringList(data.ageRanges),
+    // V3-686: the business is aimed at under-18s ("yes"), where it was asked.
+    childrenAudience: data.childrenAudience === 'yes' ? 'yes' : undefined,
     genderSkew: normalizeNullableString(data.genderSkew),
     buyingTriggers: normalizeStringList(data.buyingTriggers),
   });
@@ -983,6 +994,8 @@ function buildStep4Payload(data: Record<string, unknown>) {
     websiteTakesOrders: normalizeNullableString(data.websiteTakesOrders) ?? undefined,
     chatClose: normalizeNullableString(data.chatClose) ?? undefined,
     planChannels: Array.isArray(data.planChannels) ? normalizeStringList(data.planChannels) : undefined,
+    // V3-687: asked only when the channels do not settle how the business sells.
+    sellsVia: normalizeNullableString(data.sellsVia) ?? undefined,
     socialHandles: normalizeSocialHandles(data.socialHandles),
     digitalPresenceLinks: normalizeDigitalPresenceLinks(data.digitalPresenceLinks),
     trustSignals: normalizeStringList(data.trustSignals),
@@ -1267,6 +1280,14 @@ export const wizardRealAdapter = {
   async getPreview(campaignId: string): Promise<WizardPreview> {
     const state = await this.getWizardState(campaignId);
     return buildPreviewFromState(state);
+  },
+
+  async getReviewCheck(campaignId: string): Promise<WizardReviewCheckV2> {
+    const response = await http<ApiResponse<WizardReviewCheckV2> | WizardReviewCheckV2>(
+      `/api/v2/wizard/review-check/${campaignId}`,
+    );
+
+    return unwrapResponseData(response);
   },
 
   async commitAndGenerate(

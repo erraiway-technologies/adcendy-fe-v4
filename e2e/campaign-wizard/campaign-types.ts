@@ -22,7 +22,7 @@ export interface CampaignFixture {
       businessName?: string;
       industryCategory: string;
       sellsTo: string;
-      sellsVia: string;
+      sellsVia?: string;
       offerType: string;
       audienceModel: string;
       lifecycleStage: string;
@@ -55,12 +55,16 @@ export interface CampaignFixture {
       buyerRoles?: string[];
       ageRanges?: string[];
       genderSkew?: string;
+      childrenAudience?: 'yes';
       buyingTriggers?: string[];
     };
     step4: Record<string, unknown> & {
       salesChannels: Array<{ channel: string; rank: number; customName?: string; salesShare?: string }>;
       primaryConversionPath: string;
       contactMethods?: string[];
+      websiteTakesOrders?: string;
+      chatClose?: string;
+      planChannels?: string[];
       trustSignals?: string[];
       /** V3-542: the business has no trust signals yet. */
       trustSignalsNoneYet?: boolean;
@@ -137,6 +141,7 @@ export interface CampaignFixture {
       revenueTrend12Months?: 'risen' | 'flat' | 'fallen' | 'dont_know' | 'under_12_months';
       monthlyCapacity?: number | 'no_limit';
       subscriptionOffered?: boolean;
+      subscriptionMode?: string;
       subscriberMonths?: number;
     };
     step7: {

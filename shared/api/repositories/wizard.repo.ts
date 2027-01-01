@@ -3,6 +3,7 @@ import type {
   WizardCommitResponseV2,
   WizardOptionsResponseV2,
   WizardPreview,
+  WizardReviewCheckV2,
   WizardStateResponseV2,
   WizardStepState,
 } from '@/shared/types/wizard';
@@ -43,6 +44,11 @@ export const wizardRepository = {
 
   async getPreview(campaignId: ID): Promise<WizardPreview> {
     return adapter.getPreview(campaignId);
+  },
+
+  /** V3-676 / V3-677: the Review step's read-only check (the commit's own validators). */
+  async getReviewCheck(campaignId: ID): Promise<WizardReviewCheckV2> {
+    return adapter.getReviewCheck(campaignId);
   },
 
   async commitAndGenerate(

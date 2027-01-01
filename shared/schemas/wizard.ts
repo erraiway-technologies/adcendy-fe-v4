@@ -163,7 +163,10 @@ export const step2Schema = z.object({
   // v3: derived by the backend from who the business sells to and how.
   businessModel: z.enum(BUSINESS_MODEL_VALUES).optional(),
   sellsTo: z.string().trim().min(1, 'Choose who you sell to'),
-  sellsVia: z.string().trim().min(1, 'Choose how you sell'),
+  // V3-687: derived from the sales channels; asked on step 4 only when they
+  // do not settle it (the step 4 handler requires it then). An older draft's
+  // step 2 answer is kept.
+  sellsVia: z.string().trim().max(40).optional().or(z.literal('')),
   // V3-474: what the business mainly sells.
   offerType: z.string().trim().min(1, 'Choose what you mainly sell'),
   audienceModel: z.string().trim().min(1, 'Audience model is required'),
@@ -310,6 +313,9 @@ export const step3Schema = z.object({
   buyerRoles: z.array(tagItemSchema).max(10, 'Add up to 10 buyer roles').default([]),
   // v3 P6. Age and who buys more are asked of consumer businesses.
   ageRanges: z.array(tagItemSchema).max(6).default([]),
+  // V3-686: "yes" - the business is aimed at under-18s (adds the children
+  // category). Asked when the ages include under 18 and step 2 lacks it.
+  childrenAudience: z.enum(['yes']).optional().or(z.literal('')),
   genderSkew: z.string().trim().max(40).optional().or(z.literal('')),
   buyingTriggers: z.array(tagItemSchema).max(10, 'Add up to 10 buying triggers').default([]),
   peakSeasons: z.array(tagItemSchema).max(12).default([]),
