@@ -626,6 +626,10 @@ function buildLegacyStepDataFromState(
       salesChannels: normalizeSalesChannels(step4.salesChannels),
       primaryConversionPath: normalizeNullableString(step4.primaryConversionPath),
       contactMethods: normalizeStringList(step4.contactMethods),
+      // V3-672: read back, so a reopened draft keeps them.
+      websiteTakesOrders: normalizeNullableString(step4.websiteTakesOrders),
+      chatClose: normalizeNullableString(step4.chatClose),
+      planChannels: Array.isArray(step4.planChannels) ? normalizeStringList(step4.planChannels) : undefined,
       socialHandles: normalizeSocialHandles(step4.socialHandles),
       digitalPresenceLinks: normalizeDigitalPresenceLinks(step4.digitalPresenceLinks),
       trustSignals: normalizeStringList(step4.trustSignals),
@@ -707,6 +711,8 @@ function buildLegacyStepDataFromState(
       subscriptionOffered:
         typeof step6.subscriptionOffered === 'boolean' ? step6.subscriptionOffered : undefined,
       subscriberMonths: normalizeNumber(step6.subscriberMonths),
+      // V3-672: read back, so a reopened draft keeps it.
+      subscriptionMode: normalizeNullableString(step6.subscriptionMode),
     });
   }
 
@@ -972,6 +978,11 @@ function buildStep4Payload(data: Record<string, unknown>) {
       primaryConversionPath === 'lead_form' || primaryConversionPath === 'book_appointment'
         ? normalizeStringList(data.contactMethods)
         : [],
+    // V3-672: the route answers, where the listed channels asked them. They
+    // were dropped here, so they never reached the backend (found in Bundle O).
+    websiteTakesOrders: normalizeNullableString(data.websiteTakesOrders) ?? undefined,
+    chatClose: normalizeNullableString(data.chatClose) ?? undefined,
+    planChannels: Array.isArray(data.planChannels) ? normalizeStringList(data.planChannels) : undefined,
     socialHandles: normalizeSocialHandles(data.socialHandles),
     digitalPresenceLinks: normalizeDigitalPresenceLinks(data.digitalPresenceLinks),
     trustSignals: normalizeStringList(data.trustSignals),
@@ -1105,6 +1116,8 @@ function buildStep6Payload(data: Record<string, unknown>) {
     customerAcquisitionCost: normalizeMoney(data.customerAcquisitionCost),
     subscriptionOffered: typeof data.subscriptionOffered === 'boolean' ? data.subscriptionOffered : null,
     subscriberMonths: data.subscriptionOffered === true ? normalizeNumber(data.subscriberMonths) ?? null : null,
+    // V3-672: main or add-on, asked when a subscription is offered (dropped here before Bundle O).
+    subscriptionMode: data.subscriptionOffered === true ? normalizeNullableString(data.subscriptionMode) : null,
   });
 }
 
